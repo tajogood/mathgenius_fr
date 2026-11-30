@@ -1,11 +1,12 @@
 import type {HighTopic} from './curriculum.ts';
+import {ELECTIVE_MOTION_GUIDES} from './electiveMotionGuides.ts';
 import type {Vals} from './labs.ts';
 
 export type HighMotionStage={title:string;description:string;patch:Partial<Vals>};
 const F=(title:string,description:string,patch:Partial<Vals>={}):HighMotionStage=>({title,description,patch});
 
 /**
- * Each of the 46 high-school topics has a three-step concept storyboard.
+ * Each registered high-school topic has a three-step concept storyboard.
  * The patch changes actual mathematical inputs, not just the visibility of a static picture.
  * The drawing at each step is produced by the same tested-by-use lab model shown below it.
  */
@@ -199,4 +200,5 @@ export const HIGH_MOTION_GUIDES:Record<HighTopic,readonly [HighMotionStage,HighM
     F('표본평균의 표준오차','모표준편차 σ가 주어지면 표본평균의 표준오차는 σ/√n입니다.'),
     F('표본을 4배로','n이 100에서 400으로 늘어나면 95% 신뢰구간의 길이가 절반이 됩니다.',{a:400}),
     F('신뢰수준을 올리면','같은 자료에서 신뢰수준을 99%로 높이면 구간은 더 넓어집니다.',{a:400,t:1})],
+  ...ELECTIVE_MOTION_GUIDES,
 };
