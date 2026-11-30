@@ -25,7 +25,7 @@ export default function CircleAreaLab({problem:p}:LabProps){
   const visualR=82,delta=360/parts;
   const pitch=2*visualR*Math.sin(Math.PI/parts);
   const rectX=328,top=101,bottom=top+visualR;
-  const compareR=Math.min(10,radius*2);
+  const compareR=radius*2;
   const area2=compareR*compareR*3.14;
   return <section className="lab-body" data-testid="circle-area-lab" aria-label="원의 넓이 원리 탐구">
     <div className="lab-hero-count">
@@ -65,18 +65,18 @@ export default function CircleAreaLab({problem:p}:LabProps){
       </svg>:
       <div style={{padding:12}}>
         <h3 style={{margin:'0 0 10px'}}>반지름을 바꾸면 넓이는 어떻게 달라질까요?</h3>
-        <div style={{display:'flex',gap:24,justifyContent:'center',alignItems:'end',flexWrap:'wrap'}}>
-          {[radius,compareR].map((r,i)=><div key={i} style={{textAlign:'center'}}>
-            <svg viewBox="0 0 220 220" role="img" aria-label={'반지름 '+r+'cm, 넓이 '+(r*r*3.14).toFixed(2)+'제곱센티미터'} style={{width:Math.round(55+r*13),maxWidth:185}}>
-              <circle cx="110" cy="110" r="95" fill="#e4eaff" stroke="#6079df" strokeWidth="4"/>
-              <line x1="110" y1="110" x2="205" y2="110" stroke="#ed9c4f" strokeWidth="5"/>
-              <text x="150" y="101" fontSize="24" fontWeight="800" fill="#76521a">{r}cm</text>
-            </svg>
-            <p style={{fontWeight:800,margin:5}}>r={r}cm · 넓이 {(r*r*3.14).toFixed(2)}cm²</p>
-          </div>)}
-        </div>
+        <svg viewBox="0 0 500 255" style={{width:'100%',maxWidth:650}} role="img"
+          aria-label={'반지름 '+radius+'cm와 '+compareR+'cm인 원을 비교하면 넓이는 4배'}>
+          <circle cx="109" cy="120" r="48" fill="#e4eaff" stroke="#6079df" strokeWidth="3"/>
+          <circle cx="348" cy="120" r="96" fill="#e4eaff" stroke="#6079df" strokeWidth="3"/>
+          <line x1="109" y1="120" x2="157" y2="120" stroke="#e69943" strokeWidth="4"/>
+          <line x1="348" y1="120" x2="444" y2="120" stroke="#e69943" strokeWidth="4"/>
+          <text x="109" y="188" textAnchor="middle" fontSize="17" fill="#344a90" fontWeight="800">반지름 {radius}cm</text>
+          <text x="348" y="234" textAnchor="middle" fontSize="17" fill="#344a90" fontWeight="800">반지름 {compareR}cm</text>
+          <text x="109" y="217" textAnchor="middle" fontSize="17" fill="#344a90">넓이 {area.toFixed(2)}</text>
+          <text x="348" y="253" textAnchor="middle" fontSize="17" fill="#344a90">넓이 {area2.toFixed(2)}cm²</text>
+        </svg>
         <p>반지름이 2배면 넓이는 4배예요. 반지름의 길이를 두 번 곱하기 때문이에요.</p>
-        {compareR!==radius*2&&<p>현재 반지름에서는 화면의 조절 범위(최대 10cm) 내에서 비교하고 있어요.</p>}
       </div>}
     </div>
     <div aria-live="polite" style={{margin:'12px 0',fontSize:16}}>
