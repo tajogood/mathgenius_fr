@@ -14,7 +14,7 @@ const STORAGE_KEY='mathgenius.high.completed.v1';
 function loadCompleted():string[]{
   try{
     const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
-    return Array.isArray(data)?data.filter((v):v is string=>typeof v==='string'&&/^h-(c1|c2|alg|calc|stat)-\d{1,2}$/.test(v)):[];
+    return Array.isArray(data)?data.filter((v):v is string=>typeof v==='string'&&highCourses.some(c=>c.chapters.some(ch=>ch.id===v))):[];
   }catch{return [];}
 }
 const courseOf=(id:HighCourseId)=>highCourses.find(c=>c.id===id)!;
@@ -89,9 +89,15 @@ export default function HighApp({initialCourse='c1',onElementary,onMiddle}:{
         <p>{L('값을 바꿔 보며 원리를 확인하고 문제로 점검하세요. · 로그인 없이 바로 이용','Change the values to see why it works, then check with problems. · No sign-up needed')}</p>
       </div>
       <div className="middle-grade-select high-course-select" role="group" aria-label={L('고등학교 과목 선택','Choose high school course')}>
-        {highCourses.map(c=><button key={c.id} type="button" aria-pressed={courseId===c.id} onClick={()=>selectCourse(c.id)}>
-          {tr(c.name)}<small>{tr(c.level)} · {doneOf(c.id)} / {c.chapters.length} {L('완료','done')}</small>
-        </button>)}
+        {(['공통','일반 선택','진로 선택','융합 선택'] as const).map(kind=><div key={kind} className="high-course-group">
+          <span className="high-course-kind">{tr(kind)}</span>
+          <div className="high-course-group-buttons">
+            {highCourses.filter(c=>c.kind===kind).map(c=><button key={c.id} type="button"
+              aria-pressed={courseId===c.id} onClick={()=>selectCourse(c.id)}>
+              {tr(c.name)}<small>{doneOf(c.id)} / {c.chapters.length} {L('완료','done')}</small>
+            </button>)}
+          </div>
+        </div>)}
       </div>
     </div>
     <div className="middle-workspace">
