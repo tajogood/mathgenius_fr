@@ -384,7 +384,9 @@ export function createExpandedProblem(topic: ExtraTopic): Problem {
     case 'circlearea': {
       const a=r(2,9),ans=(a*a*3.14).toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
       return make(topic,a,0,ans+'cm²','반지름 '+a+'cm인 원의 넓이는? (원주율 3.14)',
-        ['원의 넓이는 반지름 × 반지름 × 원주율이에요.',a+' × '+a+' × 3.14를 계산해요.','넓이는 '+ans+'cm²예요.']);
+        ['원을 똑같은 부채꼴로 나누어 위아래 엇갈리게 놓으면 직사각형에 가까운 모양이 돼요. 조각을 옮겨도 넓이는 같아요.',
+          '그 모양의 가로는 원주 절반(약 '+a+' × 3.14cm), 높이는 반지름 '+a+'cm에 가까워요.',
+          '가로 × 높이 = '+a+' × 3.14 × '+a+'이므로 원의 넓이는 '+ans+'cm²예요.']);
     }
     case 'curvedsolids': {
       const a=r(0,2),names=['원기둥','원뿔','구'];
