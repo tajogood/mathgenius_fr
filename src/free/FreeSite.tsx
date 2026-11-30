@@ -55,6 +55,7 @@ export default function FreeSite(){
       </div>
       <div role="group" aria-label={L('고등학교 수학 선택','Choose high school math')}>
         <button type="button" className="free-high-button" onClick={()=>openHigh('c1')}>{L('고등 수학 →','High School →')}</button>
+        <button type="button" className="free-high-button" onClick={()=>openHigh('geo')}>{L('고등 선택과목 →','High Electives →')}</button>
       </div>
       <LangSwitch/>
     </nav>
