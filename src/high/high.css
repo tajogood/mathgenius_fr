@@ -52,3 +52,13 @@
 .high-motion-footnote{font-size:12px;color:#687693;margin:10px 2px 0;line-height:1.7}
 @media(max-width:600px){.high-motion{padding:12px;margin:14px 0}.high-motion-head h3{font-size:18px}.high-motion-stage>svg{max-height:none}.high-motion-narration>strong{font-size:17px}.high-motion-controls button{font-size:13px;flex:1;padding:9px 5px}.high-motion-live-math,.high-motion-live-value{display:block}}
 @media(prefers-reduced-motion:reduce){.high-motion-scene-reveal{animation:none}.high-motion-progress>span{transition:none}}
+
+
+/* 선택 과목 분류: 과목이 늘어나도 휴대전화에서 과목을 탐색할 수 있게 */
+.high-root .high-course-select{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:760px;justify-content:flex-start}
+.high-course-group{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.high-course-kind{flex:0 0 64px;text-align:right;padding-top:12px;color:#66769a;font-size:12px;font-weight:850;white-space:nowrap}
+.high-course-group-buttons{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.high-course-group-buttons button{padding:9px 11px;font-size:13px;line-height:1.3;min-width:74px}
+.high-course-group-buttons button small{display:block;font-size:10px;font-weight:650;margin-top:4px}
+@media(max-width:790px){.high-root .high-course-select{max-width:none}.high-course-group{display:block}.high-course-kind{display:block;text-align:left;padding:3px 0 7px}.high-course-group-buttons button{flex:1 1 auto}}
