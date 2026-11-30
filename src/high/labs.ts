@@ -1,4 +1,5 @@
 import type {HighTopic} from './curriculum.ts';
+import {electiveLabs} from './electiveLabs.ts';
 import {MINUS,cx,frac,ineqSolution,linFactor,nCr,nPr,num,phi,piFrac,poly,root,sub,term} from './format.ts';
 
 /* ───────── 장면(그림) 정의 ───────── */
@@ -26,7 +27,10 @@ export type Scene=PlotScene
   |{kind:'dominoes';n:number;fallen:number;gapAt?:number}
   |{kind:'staircase';n:number}
   |{kind:'intervals1d';range:[number,number];rows:{label:string;from:number;to:number;color:string}[]}
-  |{kind:'areaModel';pA:number;pBA:number;pBnA:number};
+  |{kind:'areaModel';pA:number;pBA:number;pBnA:number}
+  |{kind:'space3d';x:number;y:number;z:number}
+  |{kind:'cuboid';a:number;b:number;c:number}
+  |{kind:'pixels';values:number[][]};
 export type LabModel={formula:string;value:string;detail:string;scene:Scene;aria:string};
 export type Vals={a:number;b:number;c:number;t:number;u:number};
 type Ctl={key:'a'|'b'|'c';label:string;min:number;max:number;step?:number;initial:number;
@@ -394,4 +398,5 @@ export const labs:Record<HighTopic,LabDef>={
         detail:`구간의 길이 2×${z}×{{σ|√n}}≈${num(2*z*se,2)} · n을 4배로 하면 절반이 돼요.`,
         scene:{kind:'plot',xr:[30,70],yr:[-.02,Math.max(.25,pdf(xb)*1.1)],hideYTicks:true,xticks:[30,40,50,60,70].map(v=>({v,label:String(v)})),
           fns:[{f:pdf,color:BLUE}],intervals:[{from:lo,to:hi,closedL:true,closedR:true,color:ORANGE}]},aria:`신뢰구간 ${lo}부터 ${hi}`};}},
+  ...electiveLabs,
 };
