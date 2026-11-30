@@ -95,8 +95,8 @@ export const electiveLabs:Record<ElectiveTopic,LabDef>={
   econMatrix:{controls:[C('a','상품 A 판매 수량',1,20,8),C('b','상품 B 판매 수량',1,20,6)],
     model:({a,b})=>M('매출=[판매량 A, 판매량 B]×[단가 A, 단가 B]ᵀ',
       '총매출 '+(3*a+5*b)+'천 원','행 벡터의 수량과 열 벡터의 단가를 짝지어 곱한 뒤 합한 값입니다.',
-      B([{label:'A 매출',value:3*a,color:BLUE},{label:'B 매출',value:5*b,color:ORANGE}],'단가 A=3천 원, B=5천 원'),
-      '두 상품의 판매량과 기여 매출')},
+      {kind:'matrix',A:[[a,b]],B:[[3],[5]],C:[[3*a+5*b]],hi:[0,0]},
+      '판매 수량 행벡터와 단가 열벡터의 곱')},
   econMarginal:{controls:[C('a','선형비용 계수 a',1,8,4),C('b','고정비 b',5,30,10),C('c','생산량 q',1,10,5)],
     model:({a,b,c:q})=>{const f=(x:number)=>x*x+a*x+b,y=f(q),s=2*q+a;
       return M('C(q)=q²+aq+b → C′(q)=2q+a','생산량 '+q+' · 한계비용 '+s,
