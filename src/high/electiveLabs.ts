@@ -5,7 +5,7 @@ import {num} from './format.ts';
 const BLUE='#556fe0',ORANGE='#e89952',GREEN='#3aab88',PURPLE='#9265d5';
 const C=(key:'a'|'b'|'c',label:string,min:number,max:number,initial:number,step=1)=>({key,label,min,max,initial,step});
 const M=(formula:string,value:string,detail:string,scene:Scene,aria:string):LabModel=>({formula,value,detail,scene,aria});
-const P=(xr:[number,number],yr:[number,number],rest:Partial<PlotScene>):PlotScene=>({kind:'plot',xr,yr,...rest});
+const P=(xr:[number,number],yr:[number,number],rest:Omit<Partial<PlotScene>,'kind'|'xr'|'yr'>):PlotScene=>({kind:'plot',xr,yr,...rest});
 const B=(bars:{label:string;value:number;color?:string}[],caption?:string):Scene=>({kind:'bars',bars,caption});
 const lin=(lo:number,hi:number,count=60)=>Array.from({length:count+1},(_,i)=>lo+(hi-lo)*i/count);
 const round=(x:number,p=2)=>num(x,p);
@@ -48,13 +48,13 @@ export const electiveLabs:Record<ElectiveTopic,LabDef>={
     model:({a:n})=>M('aₙ=1+1/n','a'+n+'='+round(1+1/n,4),
       'n이 커질수록 1/n이 0에 가까워집니다. 하지만 유한한 n에서 1/n=0은 아닙니다.',
       P([0,31],[.8,2.1],{hlines:[{y:1,color:ORANGE}],
-        points:lin(1,n,n-1).map(x=>({x,y:1+1/x,color:BLUE}))}),'수열 1+1/n이 1에 가까워지는 점들')},
+        points:Array.from({length:n},(_,i)=>({x:i+1,y:1+1/(i+1),color:BLUE}))}),'수열 1+1/n이 1에 가까워지는 점들')},
   calcGeomSeries:{controls:[C('a','항의 수 n',1,20,6),C('b','공비 r',.2,.9,.5,.1)],
     model:({a:n,b:r})=>{const s=(1-r**n)/(1-r),lim=1/(1-r);
       return M('Sₙ=1+r+⋯+rⁿ⁻¹','부분합 '+round(s,4)+' · 극한 '+round(lim,4),
         '|r|<1에서 n이 커지면 rⁿ이 0에 가까워져 부분합이 1/(1−r)로 수렴합니다.',
         P([0,21],[0,Math.max(2,lim*1.15)],{hlines:[{y:lim,color:ORANGE}],
-          points:lin(1,n,n-1).map(k=>({x:k,y:(1-r**k)/(1-r),color:BLUE}))}),
+          points:Array.from({length:n},(_,i)=>({x:i+1,y:(1-r**(i+1))/(1-r),color:BLUE}))}),
         '등비급수의 부분합과 수렴값');}},
   calcExpDerivative:{controls:[C('a','접점 x',.5,2,1,.25)],toggles:[{key:'t',label:'함수',options:['y=eˣ','y=ln x']}],
     model:({a,t})=>{const f=t?Math.log:Math.exp,y=f(a),s=t?1/a:y;
@@ -111,7 +111,7 @@ export const electiveLabs:Record<ElectiveTopic,LabDef>={
         '임계값 변화에 따른 두 분류 집단의 크기');}},
   aiTextVector:{controls:[C('a','단어 A 횟수',0,6,2),C('b','단어 B 횟수',0,6,3),C('c','단어 C 횟수',0,6,1)],
     model:({a,b,c})=>{const dot=a+2*b+c,mag=Math.hypot(a,b,c)*Math.sqrt(6);
-      return M('문장 벡터 v=('+a+','+b+','+c+')','기준 벡터 (1,2,1)과 코사인 유사도 '+round(mag?dot/mag:0,3),
+      return M('문장 벡터 v=('+a+','+b+','+c+')',mag?'기준 벡터 (1,2,1)과 코사인 유사도 '+round(dot/mag,3):'영벡터의 코사인 유사도는 정의되지 않음',
         '단어 횟수 벡터는 빈도만 비교하므로 뜻이 비슷하지만 단어가 다른 문장은 놓칠 수 있습니다.',
         B([{label:'A',value:a,color:BLUE},{label:'B',value:b,color:ORANGE},{label:'C',value:c,color:GREEN}],'각 단어의 출현 횟수'),
         '세 단어의 등장 횟수를 성분으로 하는 문장 벡터');}},
@@ -202,13 +202,13 @@ export const electiveLabs:Record<ElectiveTopic,LabDef>={
   inquiryQuestion:{controls:[C('a','정사각형 종이의 변 L',20,40,30,2),C('b','잘라낼 길이 x',1,9,4)],
     model:({a:L,b:x})=>M('V(x)=x(L−2x)²','변 '+L+'cm, x='+x+'cm → 부피 '+(x*(L-2*x)**2)+'cm³',
       '뚜껑 없는 상자를 만들기 위한 탐구 질문: x를 바꾸면 상자의 부피가 어떻게 달라질까요?',
-      P([0,L/2],[0,Math.max(100,L**3/27)],{fns:[{f:t=>t*(L-2*t)**2,color:BLUE,domain:[0,L/2]}],
+      P([0,L/2],[0,L**3/10],{fns:[{f:t=>t*(L-2*t)**2,color:BLUE,domain:[0,L/2]}],
         points:[{x,y:x*(L-2*x)**2,label:'관찰점',color:ORANGE}]}),
       '자른 모서리 길이에 따른 상자 부피');},
   inquiryMethods:{controls:[C('a','종이 변 L',20,40,30,2),C('b','잘라낼 길이 x',1,9,5)],
     model:({a:L,b:x})=>M('높이 x, 바닥의 한 변 L−2x','현재 부피 '+(x*(L-2*x)**2)+'cm³ · 이론상 최대 x='+round(L/6,2),
       '종이 크기 L을 고정하고 잘라낼 길이 x만 바꿔 부피에 미치는 영향을 비교하세요.',
-      P([0,L/2],[0,L**3/27],{fns:[{f:t=>t*(L-2*t)**2,color:BLUE,domain:[0,L/2]}],
+      P([0,L/2],[0,L**3/10],{fns:[{f:t=>t*(L-2*t)**2,color:BLUE,domain:[0,L/2]}],
         vlines:[{x:L/6,color:GREEN}],points:[{x,y:x*(L-2*x)**2,label:'선택한 x',color:ORANGE}]}),
       '탐구 변수를 통제하고 상자 부피의 최대값 탐색');},
   inquiryReport:{controls:[C('a','측정 오차(단위)',-5,5,2)],
