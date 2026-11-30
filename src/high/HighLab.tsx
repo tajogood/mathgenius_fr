@@ -232,6 +232,58 @@ export function SceneView({scene}:{scene:Scene}){
           <line x1={X(r.to)} x2={X(r.to)} y1={y} y2="210" stroke={r.color} strokeDasharray="3 4"/>
         </g>;})}
       </g>;}
+    case 'space3d':{
+      const {x,y,z}=scene,ox=145,oy=220;
+      const project=(a:number,b:number,c:number)=>({x:ox+a*25-b*18,y:oy+a*8+b*10-c*22});
+      const o=project(0,0,0),X=project(x,0,0),Y=project(0,y,0),Z=project(0,0,z),P=project(x,y,z);
+      const XY=project(x,y,0),XZ=project(x,0,z),YZ=project(0,y,z);
+      const edge=(a:{x:number;y:number},b:{x:number;y:number},dash=false)=>
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#a8b6d8" strokeWidth="1.7"
+          strokeDasharray={dash?'5 5':undefined}/>;
+      return <g>
+        {edge(o,X)}{edge(o,Y)}{edge(o,Z)}
+        {edge(X,XY,true)}{edge(Y,XY,true)}{edge(X,XZ,true)}{edge(Z,XZ,true)}
+        {edge(Y,YZ,true)}{edge(Z,YZ,true)}{edge(XY,P,true)}{edge(XZ,P,true)}{edge(YZ,P,true)}
+        <line x1={o.x} y1={o.y} x2={P.x} y2={P.y} stroke="#526ddb" strokeWidth="4"/>
+        <circle cx={o.x} cy={o.y} r="5" fill="#273d70"/>
+        <circle cx={P.x} cy={P.y} r="7" fill="#eb9852" stroke="#fff" strokeWidth="2"/>
+        <text x={o.x-9} y={o.y+20} fontSize="15" fontWeight="800" fill="#293b63">O</text>
+        <text x={X.x+6} y={X.y+15} fontSize="13" fill="#4b61ba">x={x}</text>
+        <text x={Y.x-12} y={Y.y+16} fontSize="13" fill="#298565">y={y}</text>
+        <text x={Z.x-12} y={Z.y-12} fontSize="13" fill="#a35e21">z={z}</text>
+        <text x={P.x+9} y={P.y-12} fontSize="15" fontWeight="800" fill="#344eb3">P({x},{y},{z})</text>
+        <text x="220" y="274" textAnchor="middle" fontSize="13" fill="#556886">공간 거리 = √(x²+y²+z²)</text>
+      </g>;
+    }
+    case 'cuboid':{
+      const {a,b,c}=scene,ox=95,oy=218,w=a*15,h=c*16,dx=b*9,dy=b*5;
+      const front=[ox,oy-h,ox+w,oy-h,ox+w,oy,ox,oy].join(' ');
+      const top=[[ox,oy-h],[ox+dx,oy-h-dy],[ox+w+dx,oy-h-dy],[ox+w,oy-h]].map(p=>p.join(',')).join(' ');
+      const right=[[ox+w,oy-h],[ox+w+dx,oy-h-dy],[ox+w+dx,oy-dy],[ox+w,oy]].map(p=>p.join(',')).join(' ');
+      return <g>
+        <polygon points={front} fill="#b9c7fc" stroke="#5267d7" strokeWidth="2.5"/>
+        <polygon points={top} fill="#e2e9ff" stroke="#5267d7" strokeWidth="2.5"/>
+        <polygon points={right} fill="#8da3e9" stroke="#5267d7" strokeWidth="2.5"/>
+        <text x={ox+w/2} y={oy+22} textAnchor="middle" fontSize="15" fill="#374a9a" fontWeight="800">가로 {a}cm</text>
+        <text x={ox-6} y={oy-h/2} textAnchor="end" fontSize="15" fill="#374a9a" fontWeight="800">높이 {c}cm</text>
+        <text x={ox+w+dx/2} y={oy-h-dy/2-10} textAnchor="middle" fontSize="14" fill="#91631c" fontWeight="800">세로 {b}cm</text>
+        <text x="220" y="274" textAnchor="middle" fontSize="17" fill="#293d8c" fontWeight="850">부피 {a*b*c}cm³</text>
+      </g>;
+    }
+    case 'pixels':{
+      const {values}=scene;
+      return <g>
+        <text x="220" y="30" textAnchor="middle" fontSize="15" fill="#435a9b" fontWeight="800">픽셀의 밝기값을 행렬로 나타내기 (0~255)</text>
+        {values.flatMap((row,r)=>row.map((v,c)=>{
+          const x=100+c*61,y=42+r*53,shade=Math.round(Math.max(0,Math.min(255,v)));
+          return <g key={r+'-'+c}>
+            <rect x={x} y={y} width="59" height="51" rx="4" fill={`rgb(${shade},${shade},${shade})`} stroke="#8f9cbb" strokeWidth="1"/>
+            <text x={x+29.5} y={y+29} textAnchor="middle" fontSize="14" fontWeight="850" fill={shade<132?'white':'#20304d'}>{shade}</text>
+          </g>;
+        }))}
+        <text x="220" y="280" textAnchor="middle" fontSize="13" fill="#677b9f">0: 검정 · 255: 흰색 · 각 칸은 픽셀 하나</text>
+      </g>;
+    }
     case 'areaModel':{
       const {pA,pBA,pBnA}=scene,x=60,y=40,w=320,h=210,wa=w*pA;
       return <g>
