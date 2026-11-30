@@ -10,6 +10,8 @@
  * 수식 표기: {{분자|분모}}, a^{n}, a_{n}, ⟦행렬⟧, ∑{아래}{위}, lim{x→a}, ∫{아래}{위}
  * (src/components/MathLine.tsx 가 분수를 분자 위·분모 아래로 조판합니다)
  */
+import {ELECTIVE_TOPICS,ELECTIVE_COURSE_IDS,ELECTIVE_COURSE_CONTENT,type ElectiveCourseId} from './electiveContent.ts';
+
 export const HIGH_TOPICS=[
   // 공통수학1
   'polyOps','remainder','factorCubic','complex','discriminant','quadGraph',
@@ -26,9 +28,11 @@ export const HIGH_TOPICS=[
   // 확률과 통계
   'repeatPerm','repeatComb','binomialThm','probAdd','conditional',
   'binomialDist','normalDist','estimation',
+  // 진로 선택·융합 선택 (8과목)
+  ...ELECTIVE_TOPICS,
 ] as const;
 export type HighTopic=typeof HIGH_TOPICS[number];
-export type HighCourseId='c1'|'c2'|'alg'|'calc'|'stat';
+export type HighCourseId='c1'|'c2'|'alg'|'calc'|'stat'|ElectiveCourseId;
 export type HighChapter={
   id:string; course:HighCourseId; number:number; part:string;
   topic:HighTopic; title:string; subtitle:string;
@@ -36,7 +40,7 @@ export type HighChapter={
   action:string; notice:string; reason:string; illustration:string;
 };
 export type HighCourse={
-  id:HighCourseId; name:string; level:string; kind:'공통'|'일반 선택';
+  id:HighCourseId; name:string; level:string; kind:'공통'|'일반 선택'|'진로 선택'|'융합 선택';
   summary:string; chapters:HighChapter[];
 };
 type Entry=Omit<HighChapter,'id'|'course'|'number'>;
@@ -44,7 +48,7 @@ const E=(part:string,topic:HighTopic,title:string,subtitle:string,
   concept:readonly [string,string,string],action:string,notice:string,reason:string,illustration:string):Entry=>
   ({part,topic,title,subtitle,concept,action,notice,reason,illustration});
 
-const courseContent:Record<HighCourseId,{name:string;level:string;kind:'공통'|'일반 선택';summary:string;entries:Entry[]}>={
+const courseContent:Record<HighCourseId,{name:string;level:string;kind:'공통'|'일반 선택'|'진로 선택'|'융합 선택';summary:string;entries:Entry[]}>={
   c1:{name:'공통수학1',level:'고1',kind:'공통',
     summary:'다항식·방정식과 부등식·경우의 수·행렬',
     entries:[
@@ -387,8 +391,9 @@ const courseContent:Record<HighCourseId,{name:string;level:string;kind:'공통'|
         'n을 4배로 늘리면 구간의 길이는 절반이 됩니다.',
         '구간의 길이가 σ/√n에 비례하기 때문입니다.','🎯'),
     ]},
+  ...ELECTIVE_COURSE_CONTENT,
 };
-export const HIGH_COURSE_IDS:HighCourseId[]=['c1','c2','alg','calc','stat'];
+export const HIGH_COURSE_IDS:HighCourseId[]=['c1','c2','alg','calc','stat',...ELECTIVE_COURSE_IDS];
 export const highCourses:HighCourse[]=HIGH_COURSE_IDS.map(id=>{
   const c=courseContent[id];
   return {id,name:c.name,level:c.level,kind:c.kind,summary:c.summary,
