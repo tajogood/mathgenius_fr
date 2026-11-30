@@ -1,4 +1,6 @@
 import type {HighTopic} from './curriculum.ts';
+import {isElectiveTopic} from './electiveContent.ts';
+import {createElectiveProblem} from './electiveProblems.ts';
 import {MINUS,cx,fact,frac,ineqSolution,linFactor,nCr,nPr,num,piFrac,poly,term} from './format.ts';
 import {trigValues} from './labs.ts';
 
@@ -25,6 +27,7 @@ function P(topic:HighTopic,prompt:string,answer:string,wrong:(string|number)[],s
 }
 
 export function createHighProblem(topic:HighTopic):HighProblem{
+  if(isElectiveTopic(topic))return createElectiveProblem(topic);
   switch(topic){
     /* ───── 공통수학1 ───── */
     case 'polyOps':{
