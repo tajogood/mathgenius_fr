@@ -371,10 +371,10 @@ function Visual({topic,model,a,b,inverse=false}:{topic:MiddleTopic;model:Model;a
       <line x1={right} y1="113" x2={right} y2="167" stroke="#536cdd" strokeWidth="3"/>
       <rect x={at(q1)} y="94" width={at(q3)-at(q1)} height="92" fill="#e4eaff" stroke="#536cdd" strokeWidth="3"/>
       <line x1={at(median)} y1="94" x2={at(median)} y2="186" stroke="#f19d57" strokeWidth="4"/>
-      {[[left,'최솟값',values[0]],[at(q1),'Q1',q1],[at(median),'중앙값',median],[at(q3),'Q3',q3],[right,'최댓값',values[7]]].map(([x,label,value],i)=>
+      {[[values[0],'최솟값'],[q1,'Q1'],[median,'중앙값'],[q3,'Q3'],[values[7],'최댓값']].map(([value,label],i)=>
         <g key={i}>
-          <text x={Number(x)} y={i%2===0?76:203} textAnchor="middle" fontSize="12" fontWeight="700" fill="#52619d">{label}</text>
-          <text x={Number(x)} y={i%2===0?90:219} textAnchor="middle" fontSize="12" fill="#33415f">{value}</text>
+          <text x={47+i*79} y="35" textAnchor="middle" fontSize="12" fontWeight="700" fill="#52619d">{label}</text>
+          <text x={47+i*79} y="52" textAnchor="middle" fontSize="14" fontWeight="800" fill="#33415f">{value}</text>
         </g>)}
       <text x="206" y="249" textAnchor="middle" fontSize="13" fontWeight="700" fill="#52619d">사분위범위 = {q3} − {q1} = {q3-q1}</text>
     </svg>;
