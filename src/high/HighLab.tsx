@@ -74,8 +74,8 @@ function Plot({s}:{s:PlotScene}){
     {yt.map(v=><line key={'gy'+v} y1={Y(v)} y2={Y(v)} x1={M} x2={W-M} stroke={GRID}/>)}
     <line x1={M} x2={W-M} y1={Y(ax)} y2={Y(ax)} stroke={SOFT} strokeWidth="1.6"/>
     {x0<=0&&x1>=0&&<line y1={M} y2={H-M} x1={X(ay)} x2={X(ay)} stroke={SOFT} strokeWidth="1.6"/>}
-    {xt.map(t=><SvgMath key={'tx'+t.v} x={X(t.v)} y={Y(ax)+11} s={t.label} size={9.5} color={SOFT} weight={600}/>)}
-    {yt.map(v=><text key={'ty'+v} x={X(ay)-4} y={Y(v)} fontSize="9.5" fill={SOFT} textAnchor="end" dominantBaseline="central">{num(v)}</text>)}
+    {xt.map(t=><SvgMath key={'tx'+t.v} x={X(t.v)} y={Y(ax)+14} s={t.label} size={12} color={INK} weight={650}/>)}
+    {yt.map(v=><text key={'ty'+v} x={X(ay)-5} y={Y(v)} fontSize="12" fontWeight="650" fill={INK} textAnchor="end" dominantBaseline="central">{num(v)}</text>)}
     <g clipPath={`url(#${clip})`}>
       {s.shade?.map((sh,i)=>{
         const n=80,a=Math.max(sh.from,x0),b=Math.min(sh.to,x1);if(b<=a)return null;
