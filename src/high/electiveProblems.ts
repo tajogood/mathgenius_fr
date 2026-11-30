@@ -33,7 +33,7 @@ export function createElectiveProblem(topic:ElectiveTopic):HighProblem{
     case 'geoHyperbola':{
       const a=R(1,3),b=R(1,3);
       return Q(topic,`쌍곡선 x²/${a*a}−y²/${b*b}=1의 점근선 두 개는?`,
-        `y=±${num(b/a,3)}x`,[`y=±${num(a/b,3)}x+1`,`y=±${num(b/a,3)}x+1`,`y=${num(b/a,3)}x²`],
+        `y=±${num(b/a,3)}x`,[`y=±${num(a/b,3)}x+1`,`y=±${num(b/a,3)}x−1`,`y=${num(b/a,3)}x²`],
         '점근선은 y=±(b/a)x입니다.');}
     case 'geoSpace':{
       const x=R(1,4),y=R(1,4),z=R(1,4),v=x*x+y*y+z*z;
@@ -153,7 +153,7 @@ export function createElectiveProblem(topic:ElectiveTopic):HighProblem{
     case 'statsInference':{
       const n=K(25,100,400),p=.5,se=num(Math.sqrt(p*(1-p)/n),3);
       return Q(topic,`표본비율 0.5, 표본 크기 n=${n}일 때 정규근사 표준오차 √(p(1−p)/n)은?`,se,
-        [num(.5/n,3),num(.5/Math.sqrt(n),3),num(.25/n,3)],
+        [num(.5/n,3),num(.25/Math.sqrt(n),3),num(.25/n,3)],
         `√(0.5×0.5/${n})=${se}입니다.`);}
     case 'inquiryQuestion':return Q(topic,'종이를 잘라 상자를 만드는 탐구에서 부피에 대한 질문을 검증하려면 무엇을 바꾸어야 하나요?',
       '모서리에서 잘라 내는 길이 x',
