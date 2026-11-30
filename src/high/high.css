@@ -62,3 +62,18 @@
 .high-course-group-buttons button{padding:9px 11px;font-size:13px;line-height:1.3;min-width:74px}
 .high-course-group-buttons button small{display:block;font-size:10px;font-weight:650;margin-top:4px}
 @media(max-width:790px){.high-root .high-course-select{max-width:none}.high-course-group{display:block}.high-course-kind{display:block;text-align:left;padding:3px 0 7px}.high-course-group-buttons button{flex:1 1 auto}}
+
+
+/* 수학과제 탐구: 주관식 탐구기록은 객관식 문제 진행과 독립적으로 저장 */
+.high-inquiry-notebook{margin:18px 0 24px;border:1px solid #d7e4e0;background:#fbfffe;border-radius:16px;padding:20px}
+.high-inquiry-notebook header>span{font-size:11px;letter-spacing:1px;color:#348c76;font-weight:900}
+.high-inquiry-notebook h3{margin:5px 0;font-size:20px;color:#245e51}
+.high-inquiry-notebook header p{font-size:14px;color:#526d69;line-height:1.8}
+.high-inquiry-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0}
+.high-inquiry-fields label{display:flex;flex-direction:column;gap:7px;color:#2e6257;font-size:14px;font-weight:800}
+.high-inquiry-fields textarea{resize:vertical;min-height:90px;line-height:1.65;border:1px solid #bcdcd4;border-radius:10px;background:#fff;padding:10px;font:inherit;color:#293d42}
+.high-inquiry-fields textarea:focus-visible{outline:3px solid #a5dfce;outline-offset:1px}
+.high-inquiry-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.high-inquiry-actions button{background:#27836e;color:white;border:0;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.high-inquiry-actions span{font-size:12px;color:#60756d}
+@media(max-width:670px){.high-inquiry-fields{grid-template-columns:1fr}.high-inquiry-notebook{padding:13px}}
