@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import HighLab from './HighLab.tsx';
+import HighMotion from './HighMotion.tsx';
 import {highCourses,type HighChapter,type HighCourseId} from './curriculum.ts';
 import {createHighProblem,type HighProblem} from './problems.ts';
 import {MathLine,mathPlain} from '../components/MathLine.tsx';
@@ -130,6 +131,7 @@ export default function HighApp({initialCourse='c1',onElementary,onMiddle}:{
             {chapter.concept.map((c,i)=><li key={i}><span>{i+1}</span><p><MathLine text={c}/></p></li>)}
           </ol>
           <div className="middle-activity-cue"><span>{L('오늘 해 볼 일','Try this today')}</span><strong><MathLine text={chapter.action}/></strong></div>
+          <HighMotion key={'motion-'+chapter.id} topic={chapter.topic}/>
           <HighLab key={chapter.id} topic={chapter.topic}/>
           <div className="middle-inquiry"><strong>{L('관찰할 점','What to notice')}</strong><p><MathLine text={chapter.notice}/></p></div>
           <details className="middle-why"><summary>{L('왜 이런 결과가 나올까요?','Why does this happen?')}</summary><p><MathLine text={chapter.reason}/></p></details>
