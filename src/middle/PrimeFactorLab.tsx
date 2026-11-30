@@ -17,10 +17,10 @@ const candidates=[2,3,5,7,11,13,17,19,23,29,31,37] as const;
 const product=(values:number[])=>values.reduce((p,v)=>p*v,1);
 
 export default function PrimeFactorLab(){
-  const [target,setTarget]=useState(26);
+  const [target,setTarget]=useState(12);
   const [chosen,setChosen]=useState(2);
   const [found,setFound]=useState<number[]>([]);
-  const [message,setMessage]=useState('26개의 점을 2개씩 묶으면 정확히 나눠질까요?');
+  const [message,setMessage]=useState('12개의 점을 2개씩 묶으면 정확히 나눠질까요?');
   const remaining=target/product(found);
   const finished=remaining===1;
   const choices=[...candidates.filter(v=>v<=remaining),
