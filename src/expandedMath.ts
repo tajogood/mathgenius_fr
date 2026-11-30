@@ -365,7 +365,9 @@ export function createExpandedProblem(topic: ExtraTopic): Problem {
     case 'decimaldiv': {
       const a=r(2,9),b=r(2,8),number=a*b/10,quotient=a/10;
       return make(topic,a,b,fixed(quotient,1),fixed(number,1)+' ÷ '+b+' = ?',
-        ['나누어지는 수를 10배 하여 자연수 나눗셈을 생각해요.',a*b+' ÷ '+b+' = '+a+'예요.','소수점을 되돌리면 '+fixed(quotient,1)+'이에요.']);
+        [fixed(number,1)+'은 0.1 조각 '+(a*b)+'개예요. 이것을 '+b+'명에게 똑같이 나눠요.',
+          '한 사람에게 0.1 조각 '+a+'개씩 돌아갑니다. '+(a*b)+' ÷ '+b+' = '+a+'예요.',
+          '한 사람 몫은 '+a+' × 0.1 = '+fixed(quotient,1)+'이에요. 나눠 준 몫 '+b+'개를 모으면 원래 양 '+fixed(number,1)+'이 됩니다.']);
     }
     case 'surface': {
       const a=r(2,6),b=r(2,6),c=r(2,6),ans=2*(a*b+a*c+b*c);
