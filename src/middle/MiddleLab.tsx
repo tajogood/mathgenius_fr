@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import PrimeFactorLab from './PrimeFactorLab.tsx';
+import EquationBalanceLab from './EquationBalanceLab.tsx';
 import FoundationLab,{isFoundationTopic} from './FoundationLabs.tsx';
 import {CoordinateDiscovery,RadicalDiscovery,DispersionDiscovery} from './ConceptInteractionLabs.tsx';
 import {type MiddleTopic} from './curriculum.ts';
@@ -490,6 +491,7 @@ export default function MiddleLab({topic}:{topic:MiddleTopic}){
   // Topic-specific exploratory experience: do not substitute generic dots
   // for actual prime decomposition.
   if(topic==='primes')return <PrimeFactorLab/>;
+  if(topic==='equations')return <EquationBalanceLab/>;
   if(isFoundationTopic(topic))return <FoundationLab topic={topic}/>;
   if(topic==='coordinates')return <CoordinateDiscovery/>;
   if(topic==='radicals')return <RadicalDiscovery/>;
