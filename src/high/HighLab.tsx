@@ -109,7 +109,7 @@ function Plot({s}:{s:PlotScene}){
   </g>;
 }
 
-function SceneView({scene}:{scene:Scene}){
+export function SceneView({scene}:{scene:Scene}){
   switch(scene.kind){
     case 'plot':return <Plot s={scene}/>;
     case 'area':{
