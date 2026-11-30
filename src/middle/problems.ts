@@ -162,6 +162,19 @@ export function createMiddleProblem(topic:MiddleTopic):MiddleProblem{
         '교점에서는 y가 같으므로 2x+1=x+'+b+', 따라서 x='+x+'입니다.');
     }
     case 'triangles':{
+      const mode=one(['baseAngles','circumcenter','incenter','circumcenterRight'] as const);
+      if(mode==='circumcenter')return P(topic,
+        '삼각형의 세 변의 수직이등분선이 만나는 점의 이름은?',
+        '외심',['내심','무게중심','수심'],
+        '세 꼭짓점에서 같은 거리에 있는 점이 외심입니다. 각 변의 수직이등분선이 만나는 곳이며 외접원의 중심이에요.');
+      if(mode==='incenter')return P(topic,
+        '삼각형의 세 내각의 이등분선이 만나는 점의 이름은?',
+        '내심',['외심','무게중심','수심'],
+        '세 변까지의 거리가 같은 점이 내심입니다. 각의 이등분선이 만나는 곳이며 내접원의 중심이에요.');
+      if(mode==='circumcenterRight')return P(topic,
+        '직각삼각형의 외심은 어디에 있을까요?',
+        '빗변의 중점',['직각 꼭짓점','세 중선의 교점','항상 삼각형 밖'],
+        '직각삼각형에서 빗변의 중점은 세 꼭짓점과 거리가 같아 외접원의 중심(외심)이 됩니다.');
       const base=one([40,45,50,60,65,70]),top=180-2*base;
       return numberProblem(topic,'이등변삼각형의 두 밑각이 각각 '+base+'°이면 꼭지각은?',top,
         [180-base,base+top,base],
@@ -262,10 +275,28 @@ export function createMiddleProblem(topic:MiddleTopic):MiddleProblem{
         '범위는 '+(a+d)+'−('+(a-d)+')='+v+'입니다. 퍼짐이 클수록 범위가 커집니다.');
     }
     case 'boxplot':{
-      const a=random(1,5),d=random(2,4),arr=[a,a+d,a+2*d,a+3*d,a+4*d];
-      return numberProblem(topic,'자료 '+arr.join(', ')+'의 중앙값은?',arr[2],
-        [arr[0],arr[1],arr[3]],
-        '다섯 개를 크기순으로 정렬하면 가운데 세 번째 값 '+arr[2]+'가 중앙값입니다.');
+      // 홀수 개 자료의 중앙값을 제외한 양쪽 절반에서 Q1, Q3를 구한다.
+      const a=random(1,5),d=random(2,4);
+      const arr=Array.from({length:7},(_,i)=>a+i*d);
+      const [q1,median,q3]=[arr[1],arr[3],arr[5]];
+      const mode=one(['median','q1','q3','iqr','compare'] as const);
+      const data='자료 '+arr.join(', ')+'에서 ';
+      if(mode==='q1')return numberProblem(topic,data+'제1사분위수(Q1)는?',q1,
+        [arr[0],median,q3],
+        '일곱 값을 정렬한 뒤 중앙값 '+median+'을 제외한 아래쪽 세 값 '+arr.slice(0,3).join(', ')+'의 중앙값은 '+q1+'입니다.');
+      if(mode==='q3')return numberProblem(topic,data+'제3사분위수(Q3)는?',q3,
+        [median,arr[6],q1],
+        '중앙값 '+median+'을 제외한 위쪽 세 값 '+arr.slice(4).join(', ')+'의 중앙값은 '+q3+'입니다.');
+      if(mode==='iqr')return numberProblem(topic,data+'사분위범위(Q3−Q1)는?',q3-q1,
+        [arr[6]-arr[0],median-q1,q3],
+        '제1사분위수 '+q1+', 제3사분위수 '+q3+'이므로 사분위범위는 '+q3+'−'+q1+'='+(q3-q1)+'입니다.');
+      if(mode==='compare')return P(topic,
+        '두 반의 상자그림에서 중앙값은 같고 A반 사분위범위가 4, B반은 12입니다. 가운데 50%의 자료가 더 모여 있는 반은?',
+        'A반',['B반','두 반이 동일함','중앙값만으로 결정함'],
+        '사분위범위는 가운데 50% 자료의 퍼짐을 나타냅니다. 4가 12보다 작으므로 A반의 가운데 자료가 더 모여 있습니다.');
+      return numberProblem(topic,data+'중앙값은?',median,
+        [q1,q3,arr[0]],
+        '일곱 개를 크기순으로 정렬하면 가운데 네 번째 값 '+median+'이 중앙값입니다.');
     }
     case 'scatter':{
       const mode=one(['positive','negative'] as const);
