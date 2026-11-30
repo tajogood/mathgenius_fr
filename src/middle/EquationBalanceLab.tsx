@@ -8,8 +8,8 @@ export default function EquationBalanceLab(){
   const [stage,setStage]=useState(0);
   const [trial,setTrial]=useState<number|null>(null);
   const right=coefficient*solution+constant;
-  const leftFixed=stage===0?constant:0;
-  const rightFixed=stage===0?right:right-constant;
+  const leftFixed=stage===0||stage===3?constant:0;
+  const rightFixed=stage===0||stage===3?right:right-constant;
   const xValue=stage<2?null:solution;
   const statement=stage===0?coefficient+'x + '+constant+' = '+right:
     stage===1?coefficient+'x = '+(right-constant):
@@ -48,12 +48,12 @@ export default function EquationBalanceLab(){
           <div style={{display:'flex',gap:5,flexWrap:'wrap',marginBottom:8}}>
             {Array.from({length:coefficient},(_,i)=>block(i))}
           </div>
-          {stage===0&&<div style={{display:'flex',flexWrap:'wrap',gap:3}}>{Array.from({length:constant},(_,i)=>coin(i))}</div>}
+          {(stage===0||stage===3)&&<div style={{display:'flex',flexWrap:'wrap',gap:3}}>{Array.from({length:constant},(_,i)=>coin(i))}</div>}
           {stage===1&&<small style={{color:'#a05d31'}}>+{constant}가 없어졌어요</small>}
         </div>
         <div style={{border:'2px solid #b6e4d1',borderRadius:12,padding:10,background:'white'}}>
           <p style={{margin:'0 0 9px',fontWeight:800}}>오른쪽: {rightFixed}</p>
-          {stage<2?<div style={{display:'flex',flexWrap:'wrap',gap:3}}>
+          {stage!==2?<div style={{display:'flex',flexWrap:'wrap',gap:3}}>
             {Array.from({length:rightFixed},(_,i)=>coin(i,'green'))}
           </div>:<div style={{display:'flex',flexWrap:'wrap',gap:8}}>
             {Array.from({length:coefficient},(_,i)=><div key={i} style={{border:'2px solid #60ad87',borderRadius:8,
