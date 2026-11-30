@@ -10,7 +10,7 @@ type Control={label:string;min:number;max:number;step?:number;initial:number};
 type LabConfig={a:Control;b?:Control};
 const C=(label:string,min:number,max:number,initial:number,step=1):Control=>({label,min,max,initial,step});
 const controls:Record<MiddleTopic,LabConfig>={
-  primes:{a:C('소인수분해할 자연수',12,96,36),b:C('나눠볼 소수',2,7,2)},
+  primes:{a:C('소인수분해할 자연수',12,96,12),b:C('나눠볼 소수',2,7,2)},
   integers:{a:C('수직선 시작점',-9,9,-3),b:C('이동할 정수',-9,9,5)},
   expressions:{a:C('x의 계수',1,8,3),b:C('상수항',-6,8,2)},
   equations:{a:C('x의 계수',1,8,3),b:C('상수항',-5,10,2)},
