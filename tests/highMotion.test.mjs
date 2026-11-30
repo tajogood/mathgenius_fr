@@ -5,10 +5,10 @@ import {labs} from '../src/high/labs.ts';
 import {createHighProblem} from '../src/high/problems.ts';
 import {HIGH_MOTION_GUIDES} from '../src/high/motionGuides.ts';
 
-test('every registered high-school unit has a lab, a problem generator and a 3-scene animation guide',()=>{
-  assert.equal(HIGH_TOPICS.length,46);
-  assert.equal(highUnits.length,46);
-  assert.equal(highCourses.length,5);
+test('all 81 registered high-school units including 8 electives have labs, problems and 3-scene motion',()=>{
+  assert.equal(HIGH_TOPICS.length,81);
+  assert.equal(highUnits.length,81);
+  assert.equal(highCourses.length,13);
   assert.deepEqual(Object.keys(HIGH_MOTION_GUIDES).sort(),[...HIGH_TOPICS].sort());
   assert.deepEqual(Object.keys(labs).sort(),[...HIGH_TOPICS].sort());
   for(const topic of HIGH_TOPICS){
@@ -69,4 +69,45 @@ test('zero-valued parameters are not silently changed to 1 in graphs',()=>{
   const geometric=labs.geometric.model({...vals,a:2,b:0});
   assert.equal(geometric.scene.kind,'bars');
   assert.deepEqual(geometric.scene.bars.map(b=>b.value).slice(0,3),[2,0,0]);
+});
+
+
+test('new career and convergence electives have exactly the requested eight 2022-curriculum courses',()=>{
+  const career=highCourses.filter(c=>c.kind==='진로 선택');
+  const fusion=highCourses.filter(c=>c.kind==='융합 선택');
+  assert.deepEqual(career.map(c=>c.name),['기하','미적분Ⅱ','경제 수학','인공지능 수학','직무 수학']);
+  assert.deepEqual(fusion.map(c=>c.name),['수학과 문화','실용 통계','수학과제 탐구']);
+  assert.equal([...career,...fusion].reduce((sum,c)=>sum+c.chapters.length,0),35);
+  for(const course of [...career,...fusion]){
+    assert.ok(course.chapters.length>=3,course.name);
+    for(const chapter of course.chapters){
+      assert.equal(chapter.concept.length,3,chapter.topic);
+      assert.ok(chapter.action.length>6,chapter.topic);
+      assert.ok(chapter.reason.length>6,chapter.topic);
+    }
+  }
+});
+
+test('representative elective calculations stay mathematically consistent',()=>{
+  const p=labs.geoParabola.model({a:2,b:0,c:0,t:0,u:0});
+  assert.match(p.formula,/4×2x/);
+
+  const area=labs.inquiryMethods.model({a:30,b:5,c:0,t:0,u:0});
+  assert.match(area.value,/2000/);
+
+  const pixel=labs.aiImageMatrix.model({a:80,b:0,c:0,t:0,u:0});
+  assert.equal(pixel.scene.kind,'pixels');
+  assert.equal(pixel.scene.values[2][2],255);
+
+  const space=labs.geoSpace.model({a:3,b:4,c:12,t:0,u:0});
+  assert.equal(space.scene.kind,'space3d');
+  assert.match(space.value,/13/);
+
+  const zero=labs.aiTextVector.model({a:0,b:0,c:0,t:0,u:0});
+  assert.match(zero.value,/정의되지 않음/);
+
+  const one=labs.calcGeomSeries.model({a:1,b:0.5,c:0,t:0,u:0});
+  assert.equal(one.scene.kind,'plot');
+  assert.equal(one.scene.points.length,1);
+  assert.ok(Number.isFinite(one.scene.points[0].y));
 });
