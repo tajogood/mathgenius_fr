@@ -25,21 +25,53 @@ M.mixedcalc = [
     T(260, 232, '괄호 → × ÷ → + −', { z: 18, f: C.m, d: 3 }))
 ];
 
-/* 약수 */
+/* 약수: 결과를 나열하지 않고 같은 12개 점을 실제로 묶는 과정을 보여 준다. */
 M.factors = [
-  S('12개의 점을 직사각형으로 늘어놓아 봐요. 1×12, 2×6, 3×4 로 빈틈없이 놓을 수 있어요. 12를 나누어떨어지게 하는 수 <strong>1, 2, 3, 4, 6, 12</strong>가 약수예요.', 7.5, () => {
-    const arr = (x, y, c, r, d, col) => { let g = ''; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) g += `<circle cx="${x + j * 18}" cy="${y + i * 18}" r="6.5" fill="${col}"/>`; return G(g, { c: 'pop', d }); };
-    return arr(40, 40, 12, 1, .3, C.b) + T(340, 40, '1 × 12', { z: 16, f: C.b, d: .5, an: 'start' }) +
-      arr(40, 80, 6, 2, 1.3, C.g) + T(340, 90, '2 × 6', { z: 16, f: C.g, d: 1.5, an: 'start' }) +
-      arr(40, 140, 4, 3, 2.3, C.o) + T(340, 158, '3 × 4', { z: 16, f: C.o, d: 2.5, an: 'start' }) +
-      T(260, 236, '12의 약수: 1, 2, 3, 4, 6, 12', { z: 20, d: 3.4, pulse: 1 });
+  S('12개의 점을 <strong>3개씩</strong> 똑같이 묶어 볼까요? 점들이 네 묶음으로 이동해요. 남는 점이 없으면 3은 12의 약수예요.', 7.5, () => {
+    let out = T(260, 26, '12개를 3개씩 묶으면?', { z: 22, d: .1 });
+    for (let i = 0; i < 4; i++) {
+      const x = 50 + i * 122;
+      out += R(x, 112, 105, 86, { f: C.bl, s: C.b, w: 2, rx: 12, d: 1 + i * .45, c: 'fade' });
+      out += T(x+52, 220, (i+1)+'번째 묶음', { z: 13, f: C.m, d: 1.7 + i*.5 });
+      for (let j = 0; j < 3; j++) {
+        const index=i*3+j, tx=x+29+j*23,ty=150;
+        const sx=73+index*34,sy=72;
+        out += G(Ci(tx,ty,9,{f:C.b,c:''}),{c:'mv',fx:sx-tx,fy:sy-ty,d:.7+index*.3,t:.55});
+      }
+    }
+    return out + T(260, 248, '12 ÷ 3 = 4, 나머지 0 → 3은 약수!', { z: 18, f: C.g, d: 4.8, pulse: 1 });
   }),
-  S('5는 12의 약수일까요? 12개를 5개씩 묶으면 <strong>2개가 남아요</strong>. 나누어떨어지지 않으니 5는 12의 약수가 아니에요.', 5.5, () => {
-    let s = '';
-    for (let i = 0; i < 12; i++) s += Ci(60 + i * 34, 100, 11, { f: C.b, d: .1 + i * .04 });
-    s += R(42, 82, 170, 36, { f: 'none', s: C.o, w: 3, rx: 18, d: .8 }) + R(212, 82, 170, 36, { f: 'none', s: C.o, w: 3, rx: 18, d: 1.2 }) +
-      R(384, 82, 68, 36, { f: 'none', s: C.r, w: 3, rx: 18, dash: '5 4', d: 1.8, c: 'fade' });
-    return s + T(418, 145, '2개 남음', { z: 14, f: C.r, d: 2 }) + T(260, 200, '12 ÷ 5 = 2 … 2 → 약수 아님', { z: 18, d: 2.6 });
+  S('그렇다면 <strong>5개씩</strong> 묶으면 어떨까요? 다섯 개씩 두 묶음을 만들고 <strong>2개가 남아요</strong>. 나머지가 있으면 5는 약수가 아니에요.', 7, () => {
+    let out=T(260, 27, '12개를 5개씩 묶으면?', { z:22,d:.1 });
+    for(let i=0;i<2;i++) {
+      const x=68+i*180;
+      out+=R(x,105,155,92,{f:C.bl,s:C.b,w:2,rx:12,d:.6+i*.6,c:'fade'});
+      for(let j=0;j<5;j++){
+        const index=i*5+j,tx=x+27+j*24,ty=150,sx=60+index*36,sy=65;
+        out+=G(Ci(tx,ty,9,{f:C.b,c:''}),{c:'mv',fx:sx-tx,fy:sy-ty,d:.7+index*.25,t:.6});
+      }
+    }
+    out+=R(430,105,66,92,{f:C.rl,s:C.r,w:2,d:3.5,c:'fade',dash:'5 4'});
+    for(let j=0;j<2;j++){
+      const index=10+j,tx=445+j*32,ty=150,sx=60+index*36,sy=65;
+      out+=G(Ci(tx,ty,9,{f:C.r,c:''}),{c:'mv',fx:sx-tx,fy:sy-ty,d:3.6+j*.3,t:.6});
+    }
+    return out+T(464,218,'2개 남음',{z:13,f:C.r,d:4.3})+
+      T(260,248,'12 ÷ 5 = 2 … 2 → 5는 약수 아님',{z:17,f:C.r,d:4.8,pulse:1});
+  }),
+  S('이제 12를 남김없이 묶는 방법을 모아 봐요. <strong>1×12, 2×6, 3×4</strong>에서 서로 짝이 된 수가 모두 약수예요.', 6.5, () => {
+    const row=(y,r,c,color,delay)=>{
+      let out=R(84,y-20,250,49,{f:'#f7f9ff',s:C.l,w:1.4,rx:9,d:delay,c:'fade'});
+      for(let i=0;i<12;i++){
+        const xx=99+(i%c)*18+(12/c===1?0:0), yy=y-9+Math.floor(i/c)*15;
+        out+=Ci(xx,yy,5.6,{f:color,d:delay+i*.045});
+      }
+      return out;
+    };
+    return row(47,1,12,C.b,.2)+T(380,48,'1 × 12',{z:19,f:C.b,d:.8})+
+      row(112,2,6,C.g,1.5)+T(380,113,'2 × 6',{z:19,f:C.g,d:2.2})+
+      row(181,3,4,C.o,3)+T(380,182,'3 × 4',{z:19,f:C.o,d:3.7})+
+      T(260,248,'12의 약수: 1, 2, 3, 4, 6, 12',{z:19,d:4.7,pulse:1});
   })
 ];
 
