@@ -33,7 +33,7 @@ export function createElectiveProblem(topic:ElectiveTopic):HighProblem{
     case 'geoHyperbola':{
       const a=R(1,3),b=R(1,3);
       return Q(topic,`쌍곡선 x²/${a*a}−y²/${b*b}=1의 점근선 두 개는?`,
-        `y=±${num(b/a,3)}x`,[`y=±${num(a/b,3)}x+1`,`y=±${num(b/a,3)}x−1`,`y=${num(b/a,3)}x²`],
+        `y=±(${b}/${a})x`,[`y=±(${a}/${b})x+1`,`y=±(${b}/${a})x−1`,`y=(${b}/${a})x²`],
         '점근선은 y=±(b/a)x입니다.');}
     case 'geoSpace':{
       const x=R(1,4),y=R(1,4),z=R(1,4),v=x*x+y*y+z*z;
