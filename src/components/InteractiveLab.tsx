@@ -18,6 +18,7 @@ import { UnitCubesLab } from './labs/UnitCubesLab';
 import { RoundSolidsExplorerLab } from './labs/RoundSolidsExplorerLab';
 import { ShapePlayLab, LinePlayLab } from './labs/ShapePlayLab';
 import { CirclePiLab } from './labs/CirclePiLab';
+import CircleAreaLab from './labs/CircleAreaLab';
 import FactorDiscoveryLab from './labs/FactorDiscoveryLab';
 
 export type InteractiveLabProps = {
@@ -79,7 +80,7 @@ function ActiveLab({problem,phase,step,standardId}:InteractiveLabProps) {
     case 'patterns':return <PatternsLab {...props}/>;
     case 'equations':return problem.topic==='factors'?<FactorDiscoveryLab problem={problem}/>:problem.topic==='decimalmul'?<DecimalMultiplyLab {...props}/>:problem.topic==='decimaldiv'?<DecimalDivisionLab {...props}/>:<EquationLab {...props}/>;
     case 'chance':return <ChanceLab {...props}/>;
-    case 'circle':return <CirclePiLab {...props}/>;
+    case 'circle':return problem.topic==='circlearea'?<CircleAreaLab {...props}/>:<CirclePiLab {...props}/>;
   }
 }
 
