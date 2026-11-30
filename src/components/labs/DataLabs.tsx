@@ -125,6 +125,24 @@ export function PatternsLab({problem:p}:LabProps) {
     [start,start+1,start+2].map(x=>[x,interval*x+p.b]):[0,1,2,3].map(i=>[i,start+interval*i]);
   return <div className="lab-body">
     <div className="lab-hero-count"><strong>{next}</strong><span>{correspond?' 출력값':' 다음 수'}</span></div>
+    {correspond&&<div style={{padding:14,margin:'12px 0',border:'1px solid #dce4fb',borderRadius:14,background:'#f8faff'}}>
+      <p style={{fontSize:16,fontWeight:800,color:'#334b87',margin:'0 0 8px'}}>입력 {start} → {start} × {interval}{p.b>=0?' + '+p.b:' − '+Math.abs(p.b)} = {interval*start+p.b}</p>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'center'}} aria-label={'입력 '+start+'개 묶음, 한 묶음에 '+interval+'개'}>
+        {Array.from({length:Math.min(start,8)},(_,i)=><div key={i} style={{
+          display:'flex',flexWrap:'wrap',gap:4,alignItems:'center',justifyContent:'center',
+          width:Math.max(38,interval*12+16),padding:8,borderRadius:10,
+          background:'#e7f5ee',border:'2px solid #49a982'
+        }} aria-label={i+1+'번째 묶음 '+interval+'개'}>
+          {Array.from({length:interval},(_,j)=><span key={j} style={{width:9,height:9,borderRadius:'50%',background:'#26976e'}}/>)}
+        </div>)}
+        {start>8&&<span style={{fontWeight:800}}>… 총 {start}묶음</span>}
+        {p.b>0&&<div style={{padding:8,borderRadius:10,border:'2px dashed #ec9b4e',background:'#fff5e8'}}>
+          <small>추가 {p.b}개</small>
+        </div>}
+        {p.b<0&&<span style={{color:'#a64f35',fontWeight:750}}>전체에서 {Math.abs(p.b)}개 빼기</span>}
+      </div>
+      <p style={{margin:'10px 0 0',color:'#526187',fontWeight:650}}>입력 수를 바꾸면 묶음 개수가, 곱하는 수를 바꾸면 묶음 속 점 개수가 달라져요.</p>
+    </div>}
     <div className="lab-pattern-strip" role="group" aria-label="규칙의 숫자를 직접 눌러 조사하거나 위아래로 끌어 규칙 바꾸기">
       {list.map(([input,out],i)=><div className="lab-pattern-pair" key={input}>
         {correspond&&<small>입력 {input}</small>}
