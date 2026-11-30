@@ -148,41 +148,56 @@ function balance(left, right, beamOpts) {
 const xbox = (x, y, o) => G(box(x, y, 30, 28, 'x', C.b, C.bl, 15), o || { c: '' });
 const unit = (x, y, o) => G(R(x, y, 14, 14, { f: C.o, s: '#c96f12', w: 1, rx: 3, c: '' }), o || { c: '' });
 M.equations = [
-  S('3x + 2 = 14 는 <strong>저울</strong>과 같아요. 왼쪽(x 상자 3개 + 1 두 개)과 오른쪽(1 열네 개)의 무게가 같아서 수평을 이뤄요.', 5.5, () => {
-    let r = '';
-    for (let i = 0; i < 14; i++) r += unit(322 + (i % 7) * 15, 130 + Math.floor(i / 7) * 15, { c: 'pop', d: .8 + i * .05 });
-    const l = xbox(86, 131, { c: 'pop', d: .3 }) + xbox(119, 131, { c: 'pop', d: .4 }) + xbox(152, 131, { c: 'pop', d: .5 }) +
-      unit(186, 145, { c: 'pop', d: .6 }) + unit(202, 145, { c: 'pop', d: .65 });
-    return balance(l, r) + T(150, 40, '3x + 2', { z: 22, f: C.b, d: 1.8 }) + T(260, 40, '=', { z: 22, d: 2 }) + T(370, 40, '14', { z: 22, f: C.o, d: 2 }) +
-      T(260, 244, '양쪽 무게가 같다 = 등식', { z: 14, f: C.m, d: 2.6 });
+  S('3x + 2 = 14는 왼쪽과 오른쪽이 같은 양이라는 뜻이에요. x 상자 3개와 1짜리 조각 2개가 오른쪽의 조각 14개와 같아요.', 6.5, () => {
+    let left='',right='';
+    for(let i=0;i<3;i++)left+=xbox(85+i*35,130,{c:'pop',d:.4+i*.3});
+    for(let i=0;i<2;i++)left+=unit(187+i*16,145,{c:'pop',d:1.4+i*.2});
+    for(let i=0;i<14;i++)right+=unit(318+(i%7)*15,128+Math.floor(i/7)*16,{c:'pop',d:1.8+i*.08});
+    return balance(left,right)+
+      T(150,40,'3x + 2',{z:23,f:C.b,d:.2})+
+      T(260,40,'=',{z:23,d:.2})+
+      T(370,40,'14',{z:23,f:C.o,d:.2})+
+      T(260,240,'등식은 양쪽의 값이 같다는 약속!',{z:17,f:C.m,d:3.5});
   }),
-  S('왼쪽에서만 1을 2개 빼면 저울이 기울어요. <strong>양쪽에서 똑같이</strong> 2를 빼야 다시 수평 → 3x = 12', 6.5, () => {
-    let r = '';
-    for (let i = 0; i < 14; i++) {
-      const fly = i >= 12;
-      r += unit(322 + (i % 7) * 15, 130 + Math.floor(i / 7) * 15, fly ? { c: 'mv', tx: 30, ty: -110, d: 2.45, t: .7, o: 2.9 } : { c: '' });
-    }
-    const l = xbox(86, 131) + xbox(119, 131) + xbox(152, 131) +
-      unit(186, 145, { c: 'mv', tx: -40, ty: -110, d: .7, t: .7, o: 1.1 }) + unit(202, 145, { c: 'mv', tx: -20, ty: -100, d: .75, t: .7, o: 1.15 });
-    return balance(l, r, { c: 'tilt', ox: 260, oy: 120, r1: 7, d: .9, t: 2.8 }) +
-      T(120, 40, '−2', { z: 22, f: C.r, d: .7 }) + T(410, 40, '−2', { z: 22, f: C.r, d: 2.4 }) +
-      T(260, 70, '기울어짐!', { z: 15, f: C.r, d: 1.3, o: 2.5 }) +
-      T(260, 244, '3x + 2 − 2 = 14 − 2  →  3x = 12', { z: 17, d: 3.6, f: C.b });
+  S('왼쪽의 +2를 없애려면 왼쪽에서 2를 빼야 해요. 하지만 오른쪽에서도 똑같이 2를 빼야 등식이 유지돼요. 따라서 3x = 12가 됩니다.', 7.5, () => {
+    let left='',right='';
+    for(let i=0;i<3;i++)left+=xbox(85+i*35,130,{c:''});
+    for(let i=0;i<2;i++)left+=unit(187+i*16,145,{c:'mv',tx:0,ty:-88,d:1.0+i*.2,t:.7,o:1.8});
+    for(let i=0;i<14;i++)right+=unit(318+(i%7)*15,128+Math.floor(i/7)*16,
+      i>=12?{c:'mv',tx:0,ty:-88,d:2.5+(i-12)*.2,t:.7,o:3.4}:{c:''});
+    return balance(left,right)+
+      T(142,39,'−2',{z:24,f:C.r,d:.9})+
+      T(377,39,'−2',{z:24,f:C.r,d:2.3})+
+      T(260,211,'3x + 2 − 2 = 14 − 2',{z:20,d:3.6})+
+      T(260,246,'3x = 12',{z:25,f:C.b,d:4.5,pulse:1});
   }),
-  S('오른쪽 12를 <strong>3묶음으로 똑같이</strong> 나누면 상자 하나에 4씩 대응해요. 양쪽을 3으로 나누면 x = 4', 7, () => {
-    let r = '';
-    for (let i = 0; i < 12; i++) {
-      const gI = Math.floor(i / 4), k = i % 4;
-      r += unit(312 + gI * 42 + (k % 2) * 16, 128 + Math.floor(k / 2) * 16, { c: 'mv', fx: (i % 6) * 15 + 322 - (312 + gI * 42 + (k % 2) * 16), fy: (Math.floor(i / 6) * 15 + 130) - (128 + Math.floor(k / 2) * 16), d: .3, t: 1 });
+  S('3x = 12에서 x 상자는 3개예요. 오른쪽 12개를 3개의 같은 묶음으로 나누면 각 묶음은 4개예요. 양쪽을 3으로 나누므로 x = 4가 됩니다.', 7.5, () => {
+    let left='',right='';
+    for(let i=0;i<3;i++)left+=xbox(84+i*39,130,{c:'pop',d:.4+i*.3});
+    for(let i=0;i<12;i++){
+      const k=Math.floor(i/4),j=i%4;
+      right+=unit(316+k*43+(j%2)*16,130+Math.floor(j/2)*16,{c:'pop',d:1.2+k*.7+j*.08});
     }
-    const groups = [0, 1, 2].map(gI => R(308 + gI * 42, 124, 38, 38, { f: 'none', s: C.g, w: 2, rx: 7, d: 1.5 + gI * .2 })).join('');
-    const l = xbox(86, 131) + xbox(119, 131) + xbox(152, 131) +
-      [0, 1, 2].map(k => T(101 + k * 33, 112, '4', { z: 15, f: C.g, d: 2.6 + k * .3 })).join('');
-    const links = [0, 1, 2].map(gI => T(327 + gI * 42, 108, '4', { z: 15, f: C.g, d: 2.4 + gI * .3 })).join('') +
-      T(150, 70, 'x 하나 ↔ 4', { z: 16, f: C.g, d: 3.4 });
-    return balance(l, r + groups) + links +
-      T(260, 214, '3x = 12  →  x = 12 ÷ 3 = 4', { z: 18, d: 3.6 }) +
-      T(260, 244, '검산: 3 × 4 + 2 = 14 ✓', { z: 16, f: C.g, d: 4.6, pulse: 1 });
+    let frames='';
+    for(let i=0;i<3;i++)frames+=R(309+i*43,122,41,42,{f:'none',s:C.g,w:2.5,rx:7,d:2.5+i*.4,c:'fade'})+
+      T(329+i*43,108,'4',{z:17,f:C.g,d:2.9+i*.4});
+    return balance(left,right+frames)+
+      T(150,40,'3x',{z:23,f:C.b,d:.2})+
+      T(370,40,'12',{z:23,f:C.o,d:.2})+
+      T(260,216,'3개의 x ↔ 4개씩 3묶음',{z:18,d:3.6})+
+      T(260,246,'x = 12 ÷ 3 = 4',{z:23,f:C.g,d:4.5,pulse:1});
+  }),
+  S('마지막으로 x = 4를 원래 식에 넣어 확인해요. 3 × 4 + 2 = 14가 되어 오른쪽과 같아요. 이처럼 해를 원래 식에 대입하는 것을 검산이라고 해요.', 6, () => {
+    let left='',right='';
+    for(let i=0;i<3;i++)left+=G(box(85+i*35,130,30,28,'4',C.g,C.gl,15),{c:'pop',d:.6+i*.3});
+    for(let i=0;i<2;i++)left+=unit(187+i*16,145,{c:'pop',d:1.7+i*.2});
+    for(let i=0;i<14;i++)right+=unit(318+(i%7)*15,128+Math.floor(i/7)*16,{c:'fade',d:.5+i*.08});
+    return balance(left,right)+
+      T(150,39,'3 × 4 + 2',{z:22,f:C.b,d:.2})+
+      T(260,39,'=',{z:23,d:.2})+
+      T(374,39,'14',{z:23,f:C.o,d:.2})+
+      T(260,218,'12 + 2 = 14',{z:22,f:C.g,d:3})+
+      T(260,247,'양쪽이 같으므로 x = 4가 정답!',{z:19,f:C.g,d:4,pulse:1});
   })
 ];
 
