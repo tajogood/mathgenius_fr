@@ -698,22 +698,55 @@ M.proportionshare = [
 
 /* 원의 넓이와 원주 */
 M.circlearea = [
-  S('원을 부채꼴로 잘게 잘라 엇갈려 붙이면 <strong>직사각형에 가까운 모양</strong>이 돼요. 가로는 원주의 절반(반지름 × 3.14), 세로는 반지름 → 넓이 = <strong>반지름 × 반지름 × 3.14</strong>', 8, () => {
-    const c = [110, 125], r = 70, n = 8, w = 2 * r * Math.sin(Math.PI / n), x0 = 250, ybot = 200, ytop = 200 - r * Math.cos(Math.PI / n);
-    const cols = [C.b, C.o];
-    let s = '';
-    for (let i = 0; i < n; i++) {
-      const a0 = i * 360 / n, b = a0 + 180 / n, up = i % 2 === 0, k = Math.floor(i / 2);
-      const rot = up ? -(90 - b) : (90 + b);
-      const apex = up ? [x0 + k * w, ybot] : [x0 + k * w + w / 2, ytop];
-      s += G(P(wedgeD(...c, r, a0, a0 + 360 / n), { f: cols[i % 2], s: C.w, w: 1.5, op: .8, c: '' }), { c: 'mv', ox: c[0], oy: c[1], fr: 0, tr: rot, tx: apex[0] - c[0] + (up ? w / 2 : 0) - (up ? w / 2 : 0), ty: apex[1] - c[1], d: 1 + i * .25, t: 1.4 });
+  S('원의 안쪽은 어떤 크기일까요? 반지름이 5cm인 원을 먼저 <strong>똑같은 부채꼴</strong>로 나눠 봐요. 조각을 잘라도 넓이의 합은 변하지 않아요.',6.5,()=>{
+    const cx=155,cy=130,r=82,n=12;
+    let out=T(260,24,'원 안쪽 넓이 = 모든 조각의 넓이 합',{z:19,d:.1});
+    for(let i=0;i<n;i++){
+      out+=P(wedgeD(cx,cy,r,i*360/n,i*360/n+360/n),
+        {f:i%2===0?C.bl:C.ol,s:C.w,w:1.2,d:.4+i*.24,c:'fade'});
     }
-    return Ci(...c, r, { f: 'none', s: C.m, w: 1.5, dash: '5 4', d: .1, c: 'fade' }) + s +
-      T(390, 40, '반지름 × 3.14', { z: 15, f: C.b, d: 3.8 }) + T(490, 165, '반지름', { z: 13, f: C.o, d: 3.8 }) + T(370, 240, '넓이 = 반지름 × 반지름 × 3.14', { z: 15, d: 4.4, pulse: 1 });
+    out+=Ci(cx,cy,r,{f:'none',s:C.b,w:2,d:.2,c:'fade'});
+    out+=L(cx,cy,cx+r,cy,{s:C.r,w:3,d:1.1});
+    return out+T(210,143,'반지름',{z:14,f:C.r,d:1.5})+
+      T(410,98,'12등분',{z:22,d:2.1})+
+      T(410,145,'같은 크기의 조각',{z:17,f:C.m,d:2.8})+
+      T(260,235,'자른 조각을 모두 모으면 원래 원과 넓이가 같아요.',{z:16,d:4.1,pulse:1});
   }),
-  S('반지름이 5cm인 원의 넓이: 5 × 5 × 3.14 = <strong>78.5cm²</strong>. 반지름이 2배가 되면 넓이는 4배가 돼요.', 5, () =>
-    Ci(130, 130, 50, { f: C.bl, s: C.b, w: 2, d: .2 }) + L(130, 130, 180, 130, { s: C.o, w: 3, d: .5 }) + T(155, 145, '5cm', { z: 13, f: C.o, d: .6 }) +
-    T(360, 110, '5 × 5 × 3.14', { z: 22, d: 1 }) + T(360, 160, '= 78.5cm²', { z: 26, f: C.b, d: 1.8, pulse: 1 }))
+  S('잘라낸 부채꼴을 위아래로 엇갈려 놓으면 <strong>직사각형에 가까운 모양</strong>이 돼요. 부채꼴이 많아질수록 위아래 굴곡이 작아져요.',7.5,()=>{
+    const radius=68,n=16,w=2*radius*Math.sin(Math.PI/n),x0=109,top=91,bottom=top+radius;
+    let out=T(260,26,'원의 부채꼴을 엇갈려 배열하기',{z:20,d:.1});
+    for(let k=0;k<n/2;k++){
+      const x=x0+(k+.5)*w;
+      out+=P(wedgeD(x,bottom,radius,-90-180/n,-90+180/n),{f:C.bl,s:C.w,w:1.5,d:.4+k*.35,c:'fade'});
+      out+=P(wedgeD(x+w/2,top,radius,90-180/n,90+180/n),{f:C.ol,s:C.w,w:1.5,d:.6+k*.35,c:'fade'});
+    }
+    return out+
+      L(x0,top-10,x0+(n/2)*w,top-10,{s:C.b,w:2,d:4,dash:'5 4'})+
+      L(x0,bottom+10,x0+(n/2)*w,bottom+10,{s:C.b,w:2,d:4,dash:'5 4'})+
+      T(260,218,'잘게 자를수록 직사각형에 가까워져요.',{z:18,d:4.8,pulse:1});
+  }),
+  S('엎어 놓은 조각의 위아래 굽은 변은 원주의 절반이에요. <strong>가로는 약 반지름 × 3.14, 높이는 약 반지름</strong>이므로 원의 넓이는 반지름 × 반지름 × 3.14로 구해요.',6.5,()=>{
+    const x=110,y=70,w=300,h=120;
+    return R(x,y,w,h,{f:C.bl,s:C.b,w:2,d:.4,c:'fade'})+
+      L(x,y-7,x+w,y-7,{s:C.o,w:3,d:.9})+
+      L(x+w+10,y,x+w+10,y+h,{s:C.r,w:3,d:1.4})+
+      T(260,38,'가로 ≈ 원주 절반 = 반지름 × 3.14',{z:18,f:C.o,d:1.1})+
+      T(440,135,'반지름',{z:14,f:C.r,d:1.9})+
+      T(260,137,'같은 넓이',{z:20,f:C.b,d:2.3})+
+      T(260,226,'원 넓이 ≈ 가로 × 높이',{z:19,d:3.2})+
+      T(260,253,'= 반지름 × 반지름 × 3.14',{z:19,f:C.b,d:4.2,pulse:1});
+  }),
+  S('반지름이 5cm이면 넓이는 <strong>5 × 5 × 3.14 = 78.5cm²</strong>예요. 반지름이 두 배가 되면 가로와 세로가 모두 두 배가 되어 넓이는 <strong>4배</strong>가 돼요.',6.5,()=>{
+    let out=Ci(115,114,42,{f:C.bl,s:C.b,w:2,d:.2})+
+      Ci(345,114,84,{f:C.gl,s:C.g,w:2,d:1.2});
+    out+=L(115,114,157,114,{s:C.o,w:3,d:.5})+
+      L(345,114,429,114,{s:C.o,w:3,d:1.5});
+    return out+T(115,178,'r = 5cm',{z:16,f:C.b,d:.8})+
+      T(345,211,'r = 10cm',{z:16,f:C.g,d:1.9})+
+      T(115,205,'78.5cm²',{z:18,f:C.b,d:2.3})+
+      T(345,235,'314cm²',{z:19,f:C.g,d:3.2})+
+      T(260,26,'반지름 2배 → 원의 넓이 4배',{z:20,d:3.8,pulse:1});
+  })
 ];
 M.circumference = [
   S('원을 한 바퀴 굴리면 굴러간 거리가 원주(원둘레)예요. 지름 3개보다 <strong>조금 더 길어요</strong> — 약 지름의 <strong>3.14배</strong>!', 7.5, () => {
