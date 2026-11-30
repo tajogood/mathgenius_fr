@@ -8,6 +8,7 @@ import { ChartsLab, PatternsLab, ChanceLab } from './labs/DataLabs';
 import { AreaShapesLab,ProjectionLab,NetLab } from './labs/SpecialLabs';
 import { DecimalMultiplyLab } from './labs/DecimalMultiplyLab';
 import { DecimalDivisionLab } from './labs/DecimalDivisionLab';
+import FractionDivisionLab from './labs/FractionDivisionLab';
 import { SymmetryLab } from './labs/SymmetryLab';
 import { RectangleConceptLab } from './labs/RectangleConceptLab';
 import { SolidExplorerLab } from './labs/SolidExplorerLab';
@@ -54,7 +55,7 @@ function ActiveLab({problem,phase,step,standardId}:InteractiveLabProps) {
     case 'blocks':return <BlocksLab {...props}/>;
     case 'placevalue':return <PlaceLab {...props}/>;
     case 'numberline':return <NumberlineLab {...props}/>;
-    case 'fractions':return <FractionsLab {...props}/>;
+    case 'fractions':return problem.topic==='fractiondiv'?<FractionDivisionLab {...props}/>:<FractionsLab {...props}/>;
     case 'geometry':return problem.topic==='shapes'?<ShapePlayLab {...props}/>:problem.topic==='lines'?<LinePlayLab {...props}/>:problem.topic==='symmetry'?<SymmetryLab {...props}/>:problem.topic==='perimeter'?<RectangleConceptLab {...props}/>:<GeometryLab {...props}/>;
     case 'angles':return <AnglesLab {...props}/>;
     case 'clock':return <ClockLab {...props}/>;
