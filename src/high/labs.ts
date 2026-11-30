@@ -198,11 +198,17 @@ export const labs:Record<HighTopic,LabDef>={
         scene:{kind:'plot',xr:[-7,7],yr:[-7,7],equal:true,fns:[{f:x=>a*x+b,color:BLUE},{f:x=>(x-b)/a,color:ORANGE},{f:x=>x,color:GRAY,dash:true}],
           points:[{x:1,y:a+b,color:BLUE},{x:a+b,y:1,color:ORANGE}]},aria:'일차함수와 역함수의 그래프'};}},
   rational:{controls:[C('a','k (0 제외)',-4,4,2),C('b','p',-3,3,1),C('c','q',-3,3,1)],
-    model:({a:k,b:p,c:q})=>{const kk=k||1;
-      return {formula:`y={{${num(kk)}|${linFactor(p)}}}${q?sgn(q):''}`,value:`점근선 x=${num(p)}, y=${num(q)}`,
-        detail:(k===0?'k=0이면 상수함수가 되므로 k=1로 그렸어요. ':'')+`그래프는 점 (${num(p)}, ${num(q)})에 대하여 대칭이에요.`,
-        scene:{kind:'plot',xr:[-7,7],yr:[-7,7],equal:true,fns:[{f:x=>kk/(x-p)+q,color:BLUE}],vlines:[{x:p,color:ORANGE}],hlines:[{y:q,color:ORANGE}],
-          points:[{x:p,y:q,open:true,color:ORANGE}]},aria:`유리함수, 점근선 x=${p}, y=${q}`};}},
+    model:({a:k,b:p,c:q})=>{
+      const nonzero=k!==0;
+      return {formula:`y={{${num(k)}|${linFactor(p)}}}${q?sgn(q):''}`,
+        value:nonzero?`점근선 x=${num(p)}, y=${num(q)}`:`y=${num(q)} (단, x≠${num(p)})`,
+        detail:nonzero?`k≠0이면 그래프는 점 (${num(p)}, ${num(q)})에 대하여 대칭이고 두 점근선을 가져요.`:
+          `k=0이면 원래 식에서 x=${num(p)}는 정의되지 않아요. 그 점에 구멍이 있는 수평선으로 나타내며, k=1로 몰래 바꾸지 않습니다.`,
+        scene:{kind:'plot',xr:[-7,7],yr:[-7,7],equal:true,
+          fns:[{f:x=>x===p?NaN:k/(x-p)+q,color:BLUE}],
+          vlines:nonzero?[{x:p,color:ORANGE}]:[],hlines:nonzero?[{y:q,color:ORANGE}]:[],
+          points:[{x:p,y:q,open:true,color:ORANGE}]},
+        aria:nonzero?`유리함수, 점근선 x=${p}, y=${q}`:`y=${q} 수평선, x=${p}에서 정의되지 않음`};}},
   irrational:{controls:[C('b','시작점 p',-4,4,-2),C('c','시작점 q',-4,4,1)],toggles:[{key:'t',label:'a 값',options:['a = 1','a = 2','a = −1','a = −2']}],
     model:({b:p,c:q,t})=>{const a=[1,2,-1,-2][t];
       const inside=a===1?linFactor(p):a===-1?`${MINUS}(${linFactor(p)})`:`${num(a)}(${linFactor(p)})`;
@@ -231,7 +237,7 @@ export const labs:Record<HighTopic,LabDef>={
     model:({a})=>{const ok=Math.abs(a-1)>1e-9;
       return {formula:ok?`y=${num(a,1)}^{x}  ↔  y=log_{${num(a,1)}} x`:'a=1이면 y=1ˣ=1(상수함수)',
         value:!ok?'지수함수의 밑으로 쓸 수 없음':a>1?'두 함수 모두 증가':'두 함수 모두 감소',
-        detail:'두 그래프는 직선 y=x에 대하여 대칭이고, 각각 (0, 1), (1, 0)을 지나요.',
+        detail:ok?'지수함수와 로그함수는 서로 역함수여서 직선 y=x에 대하여 대칭이고, 각각 (0, 1), (1, 0)을 지나요.':'밑이 1이면 1ˣ=1인 상수함수이며, 그 역함수인 로그함수는 정의되지 않습니다.',
         scene:{kind:'plot',xr:[-4,6],yr:[-4,6],equal:true,fns:ok?[{f:x=>a**x,color:BLUE},{f:x=>x>0?Math.log(x)/Math.log(a):NaN,color:ORANGE},{f:x=>x,color:GRAY,dash:true}]:[{f:()=>1,color:BLUE}],
           points:ok?[{x:0,y:1,label:'(0, 1)',color:BLUE},{x:1,y:0,label:'(1, 0)',color:ORANGE}]:[]},aria:`밑이 ${a}인 지수함수와 로그함수`};}},
   trigFunc:{controls:[C('a','각 θ (°)',0,360,210,15)],
@@ -245,12 +251,16 @@ export const labs:Record<HighTopic,LabDef>={
           points:[{x:c,y:s,label:'P',color:BLUE}],labels:[{x:c,y:s/2,s:'sin',color:ORANGE,anchor:c>=0?'start':'end'},{x:c/2,y:-.12,s:'cos',color:GREEN}]},
         aria:`단위원 위의 각 ${a}도`};}},
   trigGraph:{controls:[C('a','a (진폭)',-3,3,2,.5),C('b','b (주기 조절)',.5,3,1,.5),C('c','c (위아래 이동)',-2,2,0,.5)],toggles:[{key:'t',label:'함수',options:['sin','cos']}],
-    model:({a,b,c,t})=>{const fn=t?Math.cos:Math.sin,name=t?'cos':'sin',aa=a||1;
+    model:({a,b,c,t})=>{const fn=t?Math.cos:Math.sin,name=t?'cos':'sin';
       const period=piFrac(4,Math.round(2*b));
-      return {formula:`y=${aa===1?'':aa===-1?MINUS:num(aa)}${name} ${b===1?'':num(b)}x${c?sgn(c):''}`,
-        value:`주기 ${period} · 최댓값 ${num(Math.abs(aa)+c)} · 최솟값 ${num(-Math.abs(aa)+c)}`,detail:(a===0?'a=0이면 상수함수라 a=1로 그렸어요. ':'')+(b===1?'b=1이면 주기는 2π예요. b를 키우면 그래프가 좁아져요.':`주기는 {{2π|${num(b)}}}=${period}이에요.`),
-        scene:{kind:'plot',xr:[-6.6,6.6],yr:[-5.5,5.5],xticks:piTicks(6.5),fns:[{f:x=>aa*fn(b*x)+c,color:BLUE},{f:x=>fn(x),color:GRAY,dash:true,faint:true}],
-          hlines:[{y:Math.abs(aa)+c,color:ORANGE},{y:-Math.abs(aa)+c,color:ORANGE}]},aria:`삼각함수 그래프, 주기 ${period}`};}},
+      return {formula:a===0?`y=${num(c)} (상수함수)`:`y=${a===1?'':a===-1?MINUS:num(a)}${name} ${b===1?'':num(b)}x${c?sgn(c):''}`,
+        value:a===0?`최댓값 = 최솟값 = ${num(c)} · 최소 양의 주기는 정해지지 않음`:
+          `주기 ${period} · 최댓값 ${num(Math.abs(a)+c)} · 최솟값 ${num(-Math.abs(a)+c)}`,
+        detail:a===0?'진폭이 0이면 사인·코사인 항이 사라져 y=c인 상수함수가 됩니다.':
+          (b===1?'b=1이면 주기는 2π예요. b를 키우면 그래프가 좁아져요.':`주기는 {{2π|${num(b)}}}=${period}이에요.`),
+        scene:{kind:'plot',xr:[-6.6,6.6],yr:[-5.5,5.5],xticks:piTicks(6.5),fns:[{f:x=>a*fn(b*x)+c,color:BLUE},{f:x=>fn(x),color:GRAY,dash:true,faint:true}],
+          hlines:[{y:Math.abs(a)+c,color:ORANGE},{y:-Math.abs(a)+c,color:ORANGE}]},
+        aria:a===0?`상수함수 y=${c}`:`삼각함수 그래프, 주기 ${period}`};}},
   sineCosineLaw:{controls:[C('a','변 a = BC',2,9,5),C('b','변 b = CA',2,9,8),C('c','끼인각 C (°)',20,160,60,5)],
     model:({a,b,c})=>{const cc=a*a+b*b-2*a*b*Math.cos(deg(c)),side=Math.sqrt(cc),S=a*b*Math.sin(deg(c))/2;
       const Cp=[0,0],Bp=[a,0],Ap=[b*Math.cos(deg(c)),b*Math.sin(deg(c))];
@@ -270,11 +280,13 @@ export const labs:Record<HighTopic,LabDef>={
         detail:`S${sub(10)}={{10×(${num(a)}+${paren(terms[9])})|2}}=${num(5*(2*a+9*d))}`,
         scene:{kind:'bars',bars:terms.map((v,i)=>({label:'a'+sub(i+1),value:v,color:BLUE}))},aria:'등차수열 첫 10개 항의 막대그래프'};}},
   geometric:{controls:[C('a','첫째항 a',1,4,1),C('b','공비 r',-2,3,2,.5)],
-    model:({a,b:r})=>{const rr=r||.5;const terms=Array.from({length:7},(_,i)=>a*rr**i);
-      const S=rr===1?7*a:a*(rr**7-1)/(rr-1);
-      return {formula:`a_{n}=${num(a)}×${paren(rr)}^{n−1}`,value:`a${sub(7)} = ${num(terms[6])} · S${sub(7)} = ${num(S)}`,
-        detail:(r===0?'공비는 0이 될 수 없어서 r=0.5로 그렸어요. ':'')+(rr<0?'공비가 음수라 부호가 번갈아 바뀌어요.':Math.abs(rr)<1?'공비의 절댓값이 1보다 작아 항이 점점 작아져요.':'항마다 '+num(rr)+'배가 돼요.'),
-        scene:{kind:'bars',bars:terms.map((v,i)=>({label:'a'+sub(i+1),value:v,color:ORANGE}))},aria:'등비수열 첫 7개 항의 막대그래프'};}},
+    model:({a,b:r})=>{const terms=Array.from({length:7},(_,i)=>a*r**i);
+      const S=r===1?7*a:a*(r**7-1)/(r-1);
+      return {formula:`a_{n}=${num(a)}×${paren(r)}^{n−1}`,value:`a${sub(7)} = ${num(terms[6])} · S${sub(7)} = ${num(S)}`,
+        detail:r===0?'공비가 0이면 둘째항부터 모두 0이에요. 이후 항의 비는 0/0이라 정의할 수 없어 주의가 필요해요.':
+          r<0?'공비가 음수라 부호가 번갈아 바뀌어요.':
+          Math.abs(r)<1?'공비의 절댓값이 1보다 작아 항이 점점 작아져요.':'항마다 '+num(r)+'배가 돼요.',
+        scene:{kind:'bars',bars:terms.map((v,i)=>({label:'a'+sub(i+1),value:v,color:ORANGE}))},aria:'첫 7개 항의 막대그래프'};}},
   sigma:{controls:[C('a','n',1,12,6)],
     model:({a:n})=>({formula:`∑{k=1}{${n}} k={{${n}×${n+1}|2}}`,value:`${n*(n+1)/2}`,
       detail:`같은 계단 두 개로 ${n}×${n+1} 직사각형을 만들면 넓이 ${n*(n+1)}, 그 절반이 합이에요. 참고: ∑{k=1}{${n}} k^{2}=${n*(n+1)*(2*n+1)/6}`,
