@@ -21,7 +21,6 @@ const EXPLAINS=[
 const ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
 const between=(x:number,y:number,t:number)=>x+(y-x)*t;
 const fmt=(x:number)=>Number(x.toFixed(2)).toString();
-const cx=Number;
 function Region({x,y,w,h,fill,text,opacity=1,fontSize=17}:{
   x:number;y:number;w:number;h:number;fill:string;text?:string;opacity?:number;fontSize?:number;
 }){
@@ -45,7 +44,7 @@ function AreaDiagram({a,b,phase,stage}:{
   const moving=ease((phase-.12)/.58);
   const topCX=x+aw+bw/2,topCY=y+aw/2;
   const lowerCX=x+aw/2,lowerCY=y+aw+bw/2;
-  const pulse=stage===2?.86+.14*Math.sin(phase*Math.PI*6)**2:1;
+  const pulse=stage===2 ? 0.86+0.14*Math.sin(phase*Math.PI*6)**2 : 1;
   return <svg viewBox="0 0 440 302" role="img" className="high-poly-svg"
     aria-label={'정사각형 한 변 '+fmt(a+b)+', 네 부분 넓이 a제곱 '+fmt(a*a)+', ab '+fmt(a*b)+' 두 개, b제곱 '+fmt(b*b)}>
     <text x="206" y="23" fontWeight="800" fontSize="17" textAnchor="middle" fill="#334b89">
