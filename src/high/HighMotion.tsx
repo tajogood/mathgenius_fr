@@ -5,132 +5,177 @@ import {labs,type Vals} from './labs.ts';
 import {SceneView} from './HighLab.tsx';
 import {HIGH_MOTION_GUIDES} from './motionGuides.ts';
 
-const STAGE_SECONDS=5;
-const CHANGE_SECONDS=3.3;
-const FULL_SECONDS=STAGE_SECONDS*3;
-
-function progression(topic:HighTopic,seconds:number){
-  const def=labs[topic];
-  const guides=HIGH_MOTION_GUIDES[topic];
-  const defaults:Vals={a:0,b:0,c:0,t:0,u:0};
-  for(const ctl of def.controls)defaults[ctl.key]=ctl.initial;
-  const targets=[{...defaults}];
-  for(let i=1;i<3;i++)targets.push({...targets[i-1],...guides[i].patch});
-  const step=Math.min(2,Math.floor(Math.max(0,seconds)/STAGE_SECONDS));
-  const from=step===0?defaults:targets[step-1];
-  const to=targets[step];
-  const progress=Math.max(0,Math.min(1,(seconds-step*STAGE_SECONDS)/CHANGE_SECONDS));
-  // Discrete and integer controls are stepped through valid values; no invalid
-  // half-rows in matrices or fractional group counts in combinatorics.
-  const vals:Vals={...to};
-  for(const ctl of def.controls){
-    const start=from[ctl.key],end=to[ctl.key];
-    if(ctl.options){
-      const first=Math.max(0,ctl.options.indexOf(start));
-      const last=Math.max(0,ctl.options.indexOf(end));
-      vals[ctl.key]=ctl.options[Math.round(first+(last-first)*progress)];
-    }else{
-      const stride=ctl.step??1;
-      const raw=start+(end-start)*progress;
-      const snapped=ctl.min+Math.round((raw-ctl.min)/stride)*stride;
-      vals[ctl.key]=Math.max(ctl.min,Math.min(ctl.max,Number(snapped.toFixed(5))));
-    }
+/** 실제 수학 모형을 매 프레임 계산해 그래프·점·접선·넓이 등을 움직인다.
+ * 첫 장면도 움직이고, 마지막 장면에서 정지하지 않고 처음부터 반복한다.
+ * 값이 개수인 조합·확률·행렬에서는 정수 단위를 지켜 잘못된 그림을 피한다.
+ */
+const STAGE_MS=6500;
+const TOTAL_MS=STAGE_MS*3;
+const FRAME_MS=40; // 화면에 보일 때 약 25fps
+const ease=(x:number)=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
+const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n));
+const wholeNumberTopics=new Set<HighTopic>([
+  'permComb','matrix','repeatPerm','repeatComb','binomialThm','sigma','induction',
+  'binomialDist','statsQuestion','statsSpread','workUnits','workPercent','workData',
+  'aiBigData','aiTextVector','aiImageMatrix','econMatrix','cultureArchitecture',
+  'geoSpace','statsSampling','aiFairness','inquiryQuestion','inquiryMethods'
+]);
+const discreteControlTopics:Partial<Record<HighTopic,readonly (keyof Vals)[]>>={
+  definiteIntegral:['b'], // 리만 합 직사각형 개수
+  calcSeqLimit:['a'],calcGeomSeries:['a'],statsInference:['a'],
+  estimation:['a'],normalDist:[],
+};
+function defaults(topic:HighTopic):Vals{
+  const v:Vals={a:0,b:0,c:0,t:0,u:0};
+  for(const c of labs[topic].controls)v[c.key]=c.initial;
+  return v;
+}
+function frame(topic:HighTopic,time:number){
+  const guide=HIGH_MOTION_GUIDES[topic];
+  const definition=labs[topic];
+  const stage=Math.min(2,Math.floor(Math.max(0,time%TOTAL_MS)/STAGE_MS));
+  const phase=(time%STAGE_MS)/STAGE_MS;
+  const defaultVals=defaults(topic);
+  const targets=[defaultVals,{...defaultVals,...guide[1].patch},
+    {...defaultVals,...guide[1].patch,...guide[2].patch}];
+  const final=targets[stage];
+  const previous=stage===0?defaultVals:targets[stage-1];
+  const controls=definition.controls;
+  const changes=controls.filter(c=>previous[c.key]!==final[c.key]);
+  const focus=changes[0]??controls[stage%Math.max(1,controls.length)];
+  const vals:Vals={...final};
+  const action=guide[stage];
+  if(focus){
+    const end=final[focus.key];
+    // 제1장도 반드시 움직이도록 시작값을 반대쪽 끝으로 정한다.
+    // 2·3장은 이전 단계의 값에서 목표값까지 실제로 이동한다.
+    const far=Math.abs(end-focus.min)>Math.abs(end-focus.max)?focus.min:focus.max;
+    const start=stage===0||previous[focus.key]===end?far:previous[focus.key];
+    const t=ease((phase-.06)/.77);
+    const raw=start+(end-start)*t;
+    const forceDiscrete=wholeNumberTopics.has(topic)||
+      discreteControlTopics[topic]?.includes(focus.key)||
+      (focus.options&&focus.options.length>0);
+    const step=focus.step??1;
+    const snapped=forceDiscrete?
+      (focus.options?.length?focus.options.reduce((best,v)=>Math.abs(v-raw)<Math.abs(best-raw)?v:best,focus.options[0]):
+        focus.min+Math.round((raw-focus.min)/step)*step):raw;
+    vals[focus.key]=clamp(Number(snapped.toFixed(4)),focus.min,focus.max);
   }
-  for(const k of ['t','u'] as const)vals[k]=progress>=.5?to[k]:from[k];
-  return {step,progress,vals,guide:guides[step]};
+  for(const toggle of definition.toggles??[]){
+    const key=toggle.key;
+    const start=previous[key],end=final[key];
+    vals[key]=phase<.55?start:end;
+  }
+  return {stage,phase,guide:action,vals,focus};
 }
 
-/** Automatic concept demonstration; reuses the exact mathematical scene generator
- * in the user's interactive lab so the two displays cannot teach divergent models.
- */
-export default function HighMotion({topic}:{topic:HighTopic}){
-  const [seconds,setSeconds]=useState(0);
+export default function HighMotion({topic,title}:{topic:HighTopic;title?:string}){
+  const [elapsed,setElapsed]=useState(0);
   const [playing,setPlaying]=useState(false);
   const [visible,setVisible]=useState(false);
-  const [reduceMotion,setReduceMotion]=useState(false);
-  const root=useRef<HTMLElement>(null);
-  const ref=useRef(0);
-  ref.current=seconds;
+  const [reduced,setReduced]=useState(false);
+  const ref=useRef<HTMLElement>(null);
+  const clock=useRef(0);
+  const pending=useRef(false);
+  const [activeTab,setActiveTab]=useState(true);
 
   useEffect(()=>{
-    const prefers=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    setReduceMotion(Boolean(prefers));
-    setSeconds(0);setPlaying(false);setVisible(false);
-    const el=root.current;
+    const media=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const prefers=!!media?.matches;
+    setReduced(prefers);
+    clock.current=0;
+    setElapsed(0);setPlaying(!prefers);
+    setVisible(false);
+    const el=ref.current;
     if(!el)return;
-    if(typeof IntersectionObserver==='undefined'){
-      setVisible(true);if(!prefers)setPlaying(true);
-      return;
-    }
-    const io=new IntersectionObserver(entries=>{
-      if(entries.some(e=>e.isIntersecting)){
-        setVisible(true);
-        if(!prefers)setPlaying(true);
-        io.disconnect();
-      }
-    },{threshold:.24});
-    io.observe(el);
-    return ()=>io.disconnect();
+    if(typeof IntersectionObserver==='undefined'){setVisible(true);return;}
+    const observer=new IntersectionObserver(entries=>{
+      setVisible(entries.some(entry=>entry.isIntersecting));
+    },{threshold:0.08});
+    observer.observe(el);
+    return ()=>observer.disconnect();
   },[topic]);
 
   useEffect(()=>{
-    if(!playing||!visible||reduceMotion)return;
-    const base=performance.now()-ref.current*1000;
-    const id=window.setInterval(()=>{
-      const next=Math.min(FULL_SECONDS,(performance.now()-base)/1000);
-      setSeconds(next);
-      if(next>=FULL_SECONDS)setPlaying(false);
-    },110);
-    return ()=>window.clearInterval(id);
-  },[playing,visible,reduceMotion,topic]);
+    const onVisibility=()=>setActiveTab(document.visibilityState!=='hidden');
+    document.addEventListener('visibilitychange',onVisibility);
+    onVisibility();
+    return ()=>document.removeEventListener('visibilitychange',onVisibility);
+  },[]);
 
-  const {step,progress,vals,guide}=progression(topic,seconds);
-  const model=useMemo(()=>labs[topic].model(vals),[topic,vals.a,vals.b,vals.c,vals.t,vals.u]);
+  useEffect(()=>{
+    if(!playing||!visible||!activeTab)return;
+    let raf=0,last=0,lastRender=0;
+    const run=(timestamp:number)=>{
+      if(last===0){last=timestamp;lastRender=timestamp;}
+      const dt=Math.min(90,timestamp-last);
+      last=timestamp;
+      clock.current=(clock.current+dt)%TOTAL_MS;
+      if(timestamp-lastRender>=FRAME_MS){
+        setElapsed(clock.current);lastRender=timestamp;
+      }
+      raf=window.requestAnimationFrame(run);
+    };
+    raf=window.requestAnimationFrame(run);
+    return ()=>window.cancelAnimationFrame(raf);
+  },[playing,visible,activeTab,topic]);
+
+  const current=frame(topic,elapsed);
+  const model=useMemo(()=>labs[topic].model(current.vals),[
+    topic,current.vals.a,current.vals.b,current.vals.c,current.vals.t,current.vals.u
+  ]);
   const jump=(index:number)=>{
-    setPlaying(false);
-    setSeconds(Math.min(2,Math.max(0,index))*STAGE_SECONDS+CHANGE_SECONDS);
+    const at=clamp(index,0,2)*STAGE_MS+STAGE_MS*.87;
+    clock.current=at;setElapsed(at);setPlaying(false);
   };
-  const toggle=()=>{
-    if(playing){setPlaying(false);return;}
-    if(seconds>=FULL_SECONDS)setSeconds(0);
-    setVisible(true);setPlaying(!reduceMotion);
-  };
-  const replay=()=>{setSeconds(0);setVisible(true);setPlaying(!reduceMotion);};
-  return <section ref={root} className="high-motion" aria-label="고등 수학 핵심 원리 애니메이션" data-testid="high-concept-animation">
+  const toggle=()=>{pending.current=true;setPlaying(v=>!v);};
+  const replay=()=>{clock.current=0;setElapsed(0);pending.current=true;setPlaying(true);};
+  const controlValue=current.focus?
+    String(Number(current.vals[current.focus.key].toFixed(3))):'';
+  const trulyMoving=playing&&visible&&activeTab;
+  return <section ref={ref} className="high-motion" aria-label="고등 수학 개념 애니메이션"
+    data-testid="high-concept-animation">
     <div className="high-motion-head">
-      <div><span className="high-motion-eyebrow">CONCEPT IN MOTION</span>
-        <h3>움직임으로 원리 이해하기</h3></div>
-      <span className="high-motion-counter">{step+1} / 3</span>
+      <div>
+        <span className="high-motion-eyebrow">LIVE MATHEMATICAL ANIMATION</span>
+        <h3>{title?title+' · 원리 애니메이션':'변화 과정으로 이해하기'}</h3>
+      </div>
+      <span className="high-motion-counter">{current.stage+1} / 3</span>
     </div>
-    <div className="high-motion-stage" aria-live="off">
+    <div className="high-motion-stage">
       <svg viewBox="0 0 440 300" role="img"
-        aria-label={model.aria+' · '+guide.title} className="middle-svg high-svg">
-        <g key={topic+'-'+step} className={reduceMotion?'':'high-motion-scene-reveal'}>
-          <SceneView scene={model.scene}/>
-        </g>
+        aria-label={model.aria+' · '+current.guide.title} className="middle-svg high-svg">
+        <SceneView scene={model.scene}/>
       </svg>
-      <div className="high-motion-progress" role="progressbar" aria-label="개념 애니메이션 재생 위치"
-        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(seconds/FULL_SECONDS*100)}>
-        <span style={{width:(seconds/FULL_SECONDS*100)+'%'}}/>
+      <div className="high-motion-progress" role="progressbar" aria-label="현재 단계 진행도"
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(current.phase*100)}>
+        <span style={{width:(current.phase*100)+'%'}}/>
       </div>
     </div>
-    <div className="high-motion-narration" aria-live="polite" aria-atomic="true">
-      <strong>{guide.title}</strong>
-      <p>{guide.description}</p>
+    <div className="high-motion-narration">
+      <strong>{current.guide.title}</strong>
+      <p>{current.guide.description}</p>
+      {current.focus&&<div className="high-motion-live-parameter" aria-live="off">
+        <span className="high-motion-dot" aria-hidden="true"/>
+        <b>{current.focus.label}</b><strong>{controlValue}</strong>
+        <small>{trulyMoving?'시간에 따라 값과 그림이 변하고 있어요':'정지됨 · 재생을 눌러 보세요'}</small>
+      </div>}
       <div className="high-motion-live-math"><span>현재 관계</span><MathLine text={model.formula}/></div>
       <div className="high-motion-live-value"><span>변화 결과</span><MathLine text={model.value}/></div>
     </div>
     <div className="high-motion-controls">
-      <button type="button" onClick={()=>jump(step-1)} disabled={step===0}
-        aria-label="이전 장면 보기">◀ 이전</button>
+      <button type="button" onClick={()=>jump(current.stage-1)} disabled={current.stage===0}>
+        ◀ 이전</button>
       <button type="button" onClick={toggle} aria-label={playing?'애니메이션 일시정지':'애니메이션 재생'}>
-        {playing?'❚❚ 일시정지':'▶ 재생'}
-      </button>
-      <button type="button" onClick={replay} aria-label="첫 장면부터 다시 재생">↻ 다시 보기</button>
-      <button type="button" onClick={()=>jump(step+1)} disabled={step===2}
-        aria-label="다음 장면 보기">다음 ▶</button>
+        {playing?'❚❚ 일시정지':'▶ 재생'}</button>
+      <button type="button" onClick={replay}>↻ 처음부터 다시 보기</button>
+      <button type="button" onClick={()=>jump(current.stage+1)} disabled={current.stage===2}>
+        다음 ▶</button>
     </div>
-    <p className="high-motion-footnote">아래 학습 화면에서는 같은 수학적 모형의 값을 직접 바꿔 볼 수 있어요.
-      {reduceMotion?' 화면의 움직임 최소화 설정에 따라 자동 재생하지 않습니다.':''}</p>
+    <p className="high-motion-footnote">
+      {reduced?'자동 재생은 기기의 움직임 최소화 설정을 따릅니다. 원한다면 재생 버튼으로 시작할 수 있어요.':
+        '3단계가 끝나면 자동으로 반복됩니다. 아래에서는 같은 수학 모형을 직접 조작할 수 있어요.'}
+    </p>
   </section>;
 }
