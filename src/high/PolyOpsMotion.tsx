@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 
 /**
  * 공통수학1 다항식의 연산: 눈으로 확인하는 4단계
@@ -12,7 +12,6 @@ const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 type Part='xx'|'px'|'qx'|'pq';
 const parts:Part[]=['xx','px','qx','pq'];
-const PART_NAMES:Record<Part,string>={xx:'x²',px:'p×x',qx:'q×x',pq:'p×q'};
 const COLORS:Record<Part,string>={xx:'#84adee',px:'#f4c279',qx:'#f9db99',pq:'#a1dfc4'};
 const STAGES=[
   {tab:'동류항',title:'같은 차수의 항끼리 계산',
@@ -24,7 +23,7 @@ const STAGES=[
   {tab:'나눗셈',title:'곱셈을 거꾸로 읽으면 몫이 보여요',
     text:'전체 넓이를 (x+p)로 나누면 높이 x+q가 몫이에요. 남는 상수 r이 있다면 나누어지는 식 = (x+p)(x+q)+r로 나타낼 수 있어요.'}
 ] as const;
-const T=(props:{x:number;y:number;children:React.ReactNode;size?:number;fill?:string;weight?:number;anchor?:'middle'|'start'|'end';opacity?:number})=>
+const T=(props:{x:number;y:number;children:ReactNode;size?:number;fill?:string;weight?:number;anchor?:'middle'|'start'|'end';opacity?:number})=>
   <text x={props.x} y={props.y} textAnchor={props.anchor??'middle'}
     fontSize={props.size??16} fontWeight={props.weight??750} fill={props.fill??'#273c67'}
     opacity={props.opacity??1}>{props.children}</text>;
@@ -76,9 +75,7 @@ function AreaGrid({p,q,phase,stage,selected,setSelected,r}:{
 }){
   const originX=82,originY=51,unit=23,wideX=132,px=p*unit,qx=q*unit;
   const visible=(i:number)=>stage===3?1:ease((phase-.08-i*.18)/.20);
-  const regions:[
-    {id:Part,x:number,y:number,w:number,h:number,label:string,value:string}
-  ]=[
+  const regions:{id:Part,x:number,y:number,w:number,h:number,label:string,value:string}[]=[
     {id:'xx',x:originX,y:originY,w:wideX,h:wideX,label:'x²',value:'x × x'},
     {id:'px',x:originX+wideX,y:originY,w:px,h:wideX,label:p+'x',value:'x × '+p},
     {id:'qx',x:originX,y:originY+wideX,w:wideX,h:qx,label:q+'x',value:q+' × x'},
@@ -266,7 +263,7 @@ export default function PolyOpsMotion({title='다항식의 연산'}:{title?:stri
     {stage===0?<div className="high-poly-adjust">
       <label className="high-poly-switch">
         <input type="checkbox" checked={subtract} onChange={e=>{
-          setSubtract(e.target.checked);update(()=>{},subtract?0:1);
+          setSubtract(e.target.checked);update(()=>{},0);
         }}/> 뺄셈으로 비교
       </label>
       <span>x²·x·상수항 열을 눌러 계산 과정을 확인하세요.</span>
