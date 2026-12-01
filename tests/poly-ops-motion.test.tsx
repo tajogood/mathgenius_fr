@@ -4,37 +4,41 @@ import PolyOpsMotion from '../src/high/PolyOpsMotion.tsx';
 
 afterEach(()=>cleanup());
 
-describe('공통수학1 다항식의 연산: 실제 계산이 보이는 네 장면',()=>{
-  it('동류항 계산에서 x²항, x항, 상수항을 구분하고 뺄셈으로 변경할 수 있다',()=>{
+describe('공통수학1: 분배법칙과 넓이가 정확히 대응하는 애니메이션',()=>{
+  it('하나의 넓이 모형을 유지하며 네 설명 단계와 재생을 탐색한다',()=>{
     render(<PolyOpsMotion title="다항식의 연산"/>);
     expect(screen.getByTestId('high-poly-ops-motion')).toBeTruthy();
-    expect(screen.getByText('같은 차수의 항끼리 계산')).toBeTruthy();
-    expect(screen.getByText('= 3x²+5x+3')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button',{name:'x제곱항 계산 보기'}));
-    expect(screen.getByText(/x²항: 2\+1=3/)).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('뺄셈으로 비교'));
-    expect(screen.getByText('= x²+x−1')).toBeTruthy();
-    expect(screen.getByText(/x²항: 2−1=1/)).toBeTruthy();
+    expect(screen.getByText('가로 × 세로가 바로 넓이예요')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:/네 부분 계산/}));
+    expect(screen.getByText('모든 부분을 빠짐없이 곱해요')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:/x항 정리/}));
+    expect(screen.getByText('두 x항을 하나로 정리해요')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:/직접 확인/}));
+    expect(screen.getByText('길이를 바꾸어도 식은 언제나 같아요')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'처음부터'}));
+    expect(screen.getByText('가로 × 세로가 바로 넓이예요')).toBeTruthy();
   });
-  it('곱셈은 네 면적의 실제 곱을 제시하고 영역을 누르면 이유를 설명한다',()=>{
+  it('각 영역을 선택했을 때 정확한 곱셈을 설명한다',()=>{
     render(<PolyOpsMotion/>);
-    fireEvent.click(screen.getByRole('button',{name:'2. 분배법칙'}));
-    expect(screen.getByText('(x+2)(x+3) = x²+5x+6')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button',{name:'6 영역 선택'}));
-    expect(screen.getByText(/2×3 = 6/)).toBeTruthy();
-    fireEvent.change(screen.getByRole('slider',{name:'첫 번째 상수 p'}),{target:{value:'4'}});
-    expect(screen.getByText('(x+4)(x+3) = x²+7x+12')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:/네 부분 계산/}));
+    const pq=screen.getAllByRole('button',{name:'6 영역 보기'});
+    fireEvent.click(pq[pq.length-1]);
+    expect(screen.getByText('2 × 3 = 6')).toBeTruthy();
+    expect(screen.getByText(/상수끼리 곱한 부분은 6칸/)).toBeTruthy();
+    const px=screen.getAllByRole('button',{name:'2x 영역 보기'});
+    fireEvent.click(px[px.length-1]);
+    expect(screen.getByText('2 × x = 2x')).toBeTruthy();
   });
-  it('두 x항을 면적으로 합치고 곱셈의 역인 나눗셈에서 몫과 나머지를 구한다',()=>{
+  it('실제 가로·세로와 분배법칙의 값이 늘 동일하다',()=>{
     render(<PolyOpsMotion/>);
-    fireEvent.click(screen.getByRole('button',{name:'3. 동류항 정리'}));
-    expect(screen.getByText('x²+2x+3x+6 = x²+5x+6')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button',{name:'4. 나눗셈'}));
-    expect(screen.getByText('몫: x+3 · 나머지: 0')).toBeTruthy();
-    fireEvent.change(screen.getByRole('slider',{name:'나머지 r'}),{target:{value:'2'}});
-    expect(screen.getByText('x²+5x+8 = (x+2)(x+3) + 2')).toBeTruthy();
-    expect(screen.getByText('몫: x+3 · 나머지: 2')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button',{name:'↻ 처음부터 다시 보기'}));
-    expect(screen.getByText('같은 차수의 항끼리 계산')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:/직접 확인/}));
+    expect(screen.getByText('(x + 2)(x + 3) = x² + 2x + 3x + 6')).toBeTruthy();
+    expect(screen.getByText('= x² + 5x + 6')).toBeTruthy();
+    fireEvent.change(screen.getByRole('slider',{name:'가로 추가 길이'}),{target:{value:'4'}});
+    expect(screen.getByText('(x + 4)(x + 3) = x² + 4x + 3x + 12')).toBeTruthy();
+    expect(screen.getByText('= x² + 7x + 12')).toBeTruthy();
+    fireEvent.change(screen.getByRole('slider',{name:'x의 길이'}),{target:{value:'4'}});
+    expect(screen.getByText(/\(4\+4\)\(4\+3\) = 56/)).toBeTruthy();
+    expect(screen.getByText(/16\+16\+12\+12 = 56/)).toBeTruthy();
   });
 });
