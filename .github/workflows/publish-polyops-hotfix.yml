@@ -4,6 +4,10 @@ on:
     branches: [source]
     paths:
       - '.github/workflows/publish-polyops-hotfix.yml'
+      - 'src/high/PolyOpsMotion.tsx'
+      - 'src/high/high.css'
+      - 'src/high/HighApp.tsx'
+      - 'tests/poly-ops-motion.test.tsx'
   workflow_dispatch:
 
 permissions:
