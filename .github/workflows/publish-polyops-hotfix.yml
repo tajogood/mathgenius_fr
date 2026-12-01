@@ -1,0 +1,57 @@
+name: Publish verified polynomial animation hotfix
+on:
+  push:
+    branches: [source]
+    paths:
+      - '.github/workflows/publish-polyops-hotfix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mathgenius-polyops-hotfix
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out latest source
+        uses: actions/checkout@v4
+        with:
+          ref: source
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Typecheck and build all math lessons
+        run: npm run build
+      - name: Run all math engine and curriculum tests
+        run: npm test
+      - name: Check polynomial motion screen
+        run: npx vitest run tests/poly-ops-motion.test.tsx
+      - name: Verify static output
+        run: |
+          test -s dist/index.html
+          test -s dist/sitemap.xml
+          test -s dist/robots.txt
+          test -f dist/.nojekyll
+          grep -q '/mathgenius_fr/assets/' dist/index.html
+      - name: Publish tested static build to site-build and GitHub Pages main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          git init -b site-build
+          git config user.name "MathGenius Free Build"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "build: polynomial operation animation hotfix from ${GITHUB_SHA}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin HEAD:refs/heads/site-build
+          git push --force origin HEAD:refs/heads/main
