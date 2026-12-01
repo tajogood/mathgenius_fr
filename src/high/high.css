@@ -90,3 +90,14 @@
   border-radius:100%;background:#32a787;box-shadow:0 0 0 4px rgba(50,167,135,.13)}
 .high-motion:has(.high-motion-live-parameter) .high-motion-stage>svg{min-height:220px}
 @media(max-width:620px){.high-motion-live-parameter{gap:7px}.high-motion-live-parameter small{width:100%}}
+
+
+/* 공통수학1: 타일이 합쳐지고 정사각형의 네 영역이 등장하는 애니메이션 */
+.high-poly-motion .high-poly-svg{display:block;width:100%;height:auto;max-height:360px;margin:auto}
+.high-poly-motion .high-motion-live-math strong{font-size:17px;color:#364e96;line-height:1.8;font-weight:850;word-break:keep-all}
+.high-poly-motion .high-poly-check{border:1px solid #e0e7f7;background:#f6f8ff;
+  padding:10px 13px;border-radius:10px;color:#364e8b;font-size:14px;font-weight:750;
+  font-variant-numeric:tabular-nums;line-height:1.8}
+@media(max-width:610px){.high-poly-motion .high-motion-narration>p{font-size:14px}
+  .high-poly-motion .high-motion-live-math strong{font-size:15px}
+  .high-poly-motion .high-poly-check{font-size:13px}}
