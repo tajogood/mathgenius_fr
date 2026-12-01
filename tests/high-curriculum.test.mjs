@@ -14,9 +14,9 @@ const N=s=>{ // '−3/4', '2√3', '0.0228' → number
 };
 const many=(topic,n,fn)=>{for(let i=0;i<n;i++)fn(createHighProblem(topic));};
 
-test('5 high-school subjects cover 46 interactive units under the 2022 revision',()=>{
-  assert.deepEqual(highCourses.map(c=>c.name),['공통수학1','공통수학2','대수','미적분Ⅰ','확률과 통계']);
-  assert.equal(HIGH_TOTAL_UNITS,46);
+test('13 high-school subjects cover 81 interactive units under the 2022 revision',()=>{
+  assert.deepEqual(highCourses.map(c=>c.name),['공통수학1','공통수학2','대수','미적분Ⅰ','확률과 통계','기하','미적분Ⅱ','경제 수학','인공지능 수학','직무 수학','수학과 문화','실용 통계','수학과제 탐구']);
+  assert.equal(HIGH_TOTAL_UNITS,81);
   assert.equal(new Set(highUnits.map(u=>u.topic)).size,HIGH_TOPICS.length);
   for(const u of highUnits){
     assert.ok(u.concept.every(c=>c.length>15),u.id);
