@@ -168,7 +168,7 @@ export const electiveLabs:Record<ElectiveTopic,LabDef>={
       '길이 '+k+'배 · 넓이 '+k*k+'배 · 부피 '+k*k*k+'배',
       '같은 모양으로 확대하면 독립된 두 방향은 k², 세 방향은 k³으로 변합니다.',
       B([{label:'길이',value:k,color:BLUE},{label:'넓이',value:k*k,color:ORANGE},{label:'부피',value:k*k*k,color:GREEN}],'배율 비교'),
-      '건축 모형 확대 시 길이 넓이 부피의 비율');}},
+      '건축 모형 확대 시 길이 넓이 부피의 비율')},
   cultureEnvironment:{controls:[C('a','기준 관측값',80,180,100,10),C('b','비교 관측값',80,180,120,10)],
     model:({a,b})=>M('변화율=(새 값−기준 값)÷기준 값×100',
       '변화량 '+(b-a)+' · 변화율 '+round((b-a)/a*100)+'%',
