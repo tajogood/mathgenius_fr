@@ -138,7 +138,7 @@ export default function HighApp({initialCourse='c1',onElementary,onMiddle}:{
             {chapter.concept.map((c,i)=><li key={i}><span>{i+1}</span><p><MathLine text={c}/></p></li>)}
           </ol>
           <div className="middle-activity-cue"><span>{L('오늘 해 볼 일','Try this today')}</span><strong><MathLine text={chapter.action}/></strong></div>
-          <HighMotion key={'motion-'+chapter.id} topic={chapter.topic}/>
+          <HighMotion key={'motion-'+chapter.id} topic={chapter.topic} title={chapter.title}/>
           <HighLab key={chapter.id} topic={chapter.topic}/>
           {courseId==='inquiry'&&<InquiryNotebook key={chapter.id} chapterId={chapter.id} title={chapter.title}/>}
           <div className="middle-inquiry"><strong>{L('관찰할 점','What to notice')}</strong><p><MathLine text={chapter.notice}/></p></div>
