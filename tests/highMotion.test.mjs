@@ -58,7 +58,7 @@ test('zero-valued parameters are not silently changed to 1 in graphs',()=>{
   assert.equal(trig.scene.fns[0].f(1.5),0);
 
   const rational=labs.rational.model({...vals,b:2,c:3});
-  assert.match(rational.value,/정의되지 않음/);
+  assert.match(rational.value,/x≠2/);
   assert.equal(rational.scene.kind,'plot');
   assert.equal(rational.scene.fns[0].f(0),3);
   assert.ok(Number.isNaN(rational.scene.fns[0].f(2)));
