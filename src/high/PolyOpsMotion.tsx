@@ -1,8 +1,8 @@
-import {useEffect,useId,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 
 type Term='xx'|'px'|'qx'|'pq';
 const STAGE_MS=5200;
-const FINISH=STAGE_MS*3+1800;
+const FINISH=STAGE_MS*4-1;
 const clamp=(v:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const ease=(v:number)=>{const t=clamp(v);return t*t*(3-2*t);};
 const palettes:Record<Term,{fill:string;dark:string}>={
@@ -50,9 +50,9 @@ function Diagram({x,p,q,stage,phase,focus,onFocus,uid}:{
   };
   const labels=<>
     <text x={left+ux/2} y={top-17} textAnchor="middle" className="poly-svg-dimension">x = {x}</text>
-    <text x={left+ux+up/2} y={top-17} textAnchor="middle" className="poly-svg-dimension accent">p = {p}</text>
+    <text x={left+ux+up/2} y={top-17} textAnchor="middle" className="poly-svg-dimension accent" opacity={revealP}>p = {p}</text>
     <text x={left-16} y={top+ux/2+5} textAnchor="end" className="poly-svg-dimension">x = {x}</text>
-    <text x={left-16} y={top+ux+uq/2+5} textAnchor="end" className="poly-svg-dimension accent">q = {q}</text>
+    <text x={left-16} y={top+ux+uq/2+5} textAnchor="end" className="poly-svg-dimension accent" opacity={revealQ}>q = {q}</text>
   </>;
   return <svg className="poly-visual-svg" viewBox="0 0 580 370" role="img"
     aria-label={'가로 x+'+p+', 세로 x+'+q+'인 직사각형. x='+x+'일 때 각 넓이는 '+x*x+', '+p*x+', '+q*x+', '+p*q+'이며 합은 '+(x+p)*(x+q)}>
@@ -80,14 +80,14 @@ function Diagram({x,p,q,stage,phase,focus,onFocus,uid}:{
           const col=i%a.cols,row=Math.floor(i/a.cols);
           return <rect key={i} x={a.x+col*unit+1} y={a.y+row*unit+1}
             width={unit-2} height={unit-2} rx={2} fill="none"
-            stroke={c.dark} strokeOpacity={stage===1&&focus===a.id?.35:.12} strokeWidth={1}/>;
+            stroke={c.dark} strokeOpacity={stage===1&&focus===a.id ? .35 : .12} strokeWidth={1}/>;
         })}
         <text x={a.x+a.w/2} y={a.y+a.h/2+8}
           textAnchor="middle" className="poly-svg-term" fill={c.dark}
           fontSize={a.w<60||a.h<60?19:25}>{a.label}</text>
       </g>;
     })}
-    <rect x={left} y={top} width={full} height={high} rx={3} fill="none"
+    <rect x={left} y={top} width={ux+up*revealP} height={ux+uq*revealQ} rx={3} fill="none"
       stroke="#354965" strokeWidth="2" pointerEvents="none" opacity={stage===0?Math.max(revealP,revealQ):1}/>
     {stage===2&&<g>
       <path d={'M '+(left+ux+up+13)+' '+top+
@@ -216,7 +216,7 @@ export default function PolyOpsMotion({title='다항식의 연산'}:{title?:stri
             {(['xx','px','qx','pq'] as Term[]).map(id=><button type="button" key={id}
               className={focus===id?'is-active':''} onClick={()=>choose(id)}
               aria-label={({xx:'x²',px:p+'x',qx:q+'x',pq:String(p*q)})[id]+' 영역 보기'}
-              style={{'--part-color':palettes[id].fill} as React.CSSProperties}>
+              style={{'--part-color':palettes[id].fill} as CSSProperties}>
               <span className="poly-v4-swatch"/>{({xx:'x²',px:p+'x',qx:q+'x',pq:String(p*q)})[id]}</button>)}
           </div>
         </>}
