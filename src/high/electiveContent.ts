@@ -185,7 +185,7 @@ export const ELECTIVE_COURSE_CONTENT:Record<ElectiveCourseId,ElectiveCourse>=
         "title": "지수함수와 로그함수의 미분",
         "subtitle": "지수함수의 증가율과 로그함수의 기울기",
         "concept": [
-          "eˣ의 도함수는 eˣ입니다.",
+          "eˣ의 도함수는 원래 함수와 같은 eˣ입니다.",
           "ln x의 도함수는 1/x이며 x>0에서 정의됩니다.",
           "같은 함수라도 x에 따라 순간변화율이 달라집니다."
         ],
