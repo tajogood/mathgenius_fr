@@ -101,3 +101,49 @@
 @media(max-width:610px){.high-poly-motion .high-motion-narration>p{font-size:14px}
   .high-poly-motion .high-motion-live-math strong{font-size:15px}
   .high-poly-motion .high-poly-check{font-size:13px}}
+
+
+/* 공통수학1 다항식의 연산: 학습 경로, 수식과 실제 넓이가 대응하는 인터랙티브 설명 */
+.high-poly-lesson{background:#fff}
+.high-poly-lesson .high-motion-head h3{font-size:clamp(17px,2.3vw,22px);line-height:1.4}
+.high-poly-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 14px}
+.high-poly-tabs button{min-width:0;border-radius:12px;border:1px solid #d9e1f1;
+  background:#f8faff;color:#4b5d84;font-size:13px;font-weight:800;line-height:1.4;
+  padding:11px 5px;cursor:pointer;transition:background .14s,border-color .14s}
+.high-poly-tabs button[aria-pressed="true"]{border-color:#3f5dc0;background:#e7edff;color:#2343a1;
+  box-shadow:inset 0 0 0 1px #3f5dc0}
+.high-poly-tabs button:focus-visible,.high-poly-lesson input:focus-visible{outline:3px solid #e9aa48;outline-offset:2px}
+.high-poly-exercise-head{margin:5px 0 12px}
+.high-poly-exercise-head strong{display:block;color:#203a7f;font-size:18px;font-weight:900;line-height:1.5}
+.high-poly-exercise-head p{font-size:14px;line-height:1.75;color:#495e84;margin:5px 0}
+.high-poly-lesson .high-poly-art{border-radius:16px;background:radial-gradient(circle at 50% 30%,#fff 20%,#f1f5fe 100%);
+  border:1px solid #dfe7f5;min-height:0}
+.high-poly-lesson .high-poly-art .high-poly-svg{display:block;width:100%;max-height:340px}
+.high-poly-math{border:1px solid #cbdaf8;border-radius:14px;padding:13px 15px;margin-top:14px;
+  background:#f4f7ff;display:flex;flex-direction:column;align-items:flex-start;gap:4px;overflow-x:auto}
+.high-poly-math strong{font-size:clamp(16px,2vw,20px);line-height:1.65;font-weight:900;color:#253f83;white-space:normal}
+.high-poly-math b{font-size:clamp(17px,2.1vw,21px);line-height:1.6;color:#256d67;font-weight:900}
+.high-poly-why{border-left:4px solid #55ab92;background:#f2faf7;border-radius:4px 12px 12px 4px;
+  color:#305c53;padding:11px 14px;margin:12px 0;font-size:14px;line-height:1.8;font-weight:730}
+.high-poly-adjust{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:15px 0}
+.high-poly-adjust>label:not(.high-poly-switch){display:flex;min-width:155px;flex:1 1 155px;
+  flex-direction:column;gap:8px;padding:11px 12px;border:1px solid #dce5f5;border-radius:12px;
+  color:#435c89;font-size:13px;font-weight:780;background:#fff}
+.high-poly-adjust>label b{font-size:20px;font-weight:900;color:#2a52a3}
+.high-poly-adjust>label input[type="range"]{width:100%;margin:0;accent-color:#4564c7;cursor:pointer;height:24px}
+.high-poly-switch{display:flex;align-items:center;gap:9px;background:#f8faff;border:1px solid #dce5f5;
+  padding:12px 14px;border-radius:12px;color:#334d87;font-size:14px;font-weight:800}
+.high-poly-switch input{width:20px;height:20px;accent-color:#4564c7}
+.high-poly-adjust>span{font-size:13px;color:#657898;align-self:center;line-height:1.6}
+.high-poly-note{font-size:12px;color:#71809b;line-height:1.6;margin:0}
+.high-poly-lesson svg [role="button"]:focus{outline:none}
+.high-poly-lesson svg [role="button"]:focus-visible rect:first-child{stroke:#203d95;stroke-width:4px}
+@media(max-width:620px){
+ .high-poly-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .high-poly-tabs button{padding:10px 5px;font-size:12px}
+ .high-poly-exercise-head strong{font-size:16px}
+ .high-poly-exercise-head p{font-size:13px}
+ .high-poly-why{font-size:13px}
+ .high-poly-math{padding:10px 12px}
+ .high-poly-adjust>label:not(.high-poly-switch){min-width:120px;flex-basis:120px}
+}
