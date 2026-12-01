@@ -147,3 +147,95 @@
  .high-poly-math{padding:10px 12px}
  .high-poly-adjust>label:not(.high-poly-switch){min-width:120px;flex-basis:120px}
 }
+
+
+/* 2026 redesign: cohesive multiplication-area demonstration, deliberately distinct from old motion cards */
+.poly-v4{margin:22px 0;padding:clamp(16px,2.2vw,27px);border:1px solid #dce4ed;border-radius:20px;
+  background:#fff;box-shadow:0 9px 25px rgba(28,48,81,.045);color:#203044;min-width:0}
+.poly-v4 *{box-sizing:border-box}
+.poly-v4-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:17px}
+.poly-eyebrow{display:block;color:#647b95;font-size:12px;font-weight:800;margin-bottom:5px}
+.poly-v4-head h3{font-size:clamp(21px,2.7vw,27px);font-weight:900;line-height:1.35;margin:0;color:#1c3655}
+.poly-v4-head p{margin:6px 0 0;font-size:14px;line-height:1.7;color:#62728a}
+.poly-v4-step{display:block;flex-shrink:0;background:#edf3fb;color:#265c9e;border-radius:12px;
+  font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;padding:9px 13px}
+.poly-v4-step em{font-style:normal;font-size:13px;font-weight:700;color:#8390a4}
+.poly-v4-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 21px}
+.poly-v4-steps button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;
+  padding:11px 5px;font-size:13px;font-weight:760;color:#536a84;line-height:1.35;
+  border:1px solid #dce4ed;border-radius:11px;background:#fbfcfe;cursor:pointer}
+.poly-v4-steps button span{display:flex;align-items:center;justify-content:center;width:23px;height:23px;
+  flex-shrink:0;border-radius:50%;background:#edf2f8;color:#637b99;font-size:12px;font-weight:900}
+.poly-v4-steps button[aria-current="step"]{background:#eaf2ff;border-color:#7fa9e3;color:#224e8b}
+.poly-v4-steps button[aria-current="step"] span{background:#3269bf;color:#fff}
+.poly-v4 button:focus-visible,.poly-v4 input:focus-visible{outline:3px solid #e5a853;outline-offset:2px}
+.poly-v4-description{margin-bottom:13px}
+.poly-v4-description strong{display:block;font-size:19px;font-weight:900;color:#1c385e;line-height:1.5}
+.poly-v4-description p{font-size:14px;line-height:1.78;color:#4d627d;margin:5px 0 0}
+.poly-v4-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(205px,.7fr);gap:14px;align-items:stretch}
+.poly-v4-canvas{border:1px solid #dbe4ee;background:#f8fafd;border-radius:15px;overflow:hidden;min-width:0}
+.poly-visual-svg{display:block;width:100%;height:auto;max-height:354px;margin:auto}
+.poly-svg-equation{fill:#254367;font-size:24px;font-weight:900}
+.poly-svg-term{font-weight:900}
+.poly-svg-dimension{fill:#536a85;font-size:16px;font-weight:850}
+.poly-svg-dimension.accent{fill:#995f23}
+.poly-svg-footnote{fill:#6a7b91;font-size:14px;font-weight:670}
+.poly-v4-progress{height:5px;background:#e1e9f4}
+.poly-v4-progress span{display:block;height:100%;background:#477cce;transition:width .05s linear}
+.poly-v4-work{border:1px solid #dce4ec;border-radius:15px;background:#fff;padding:17px;
+  display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:230px}
+.poly-v4-small{font-size:12px;letter-spacing:.03em;font-weight:850;color:#71829a;margin-bottom:11px}
+.poly-v4-symbol{font-size:clamp(21px,2.6vw,29px);font-weight:900;letter-spacing:-.02em;color:#33578b}
+.poly-v4-arrow{font-size:24px;font-weight:900;color:#9db0c6;padding:7px 0}
+.poly-v4-equation{font-size:19px;line-height:1.8;font-weight:850;color:#284d7d}
+.poly-v4-work p{font-size:14px;line-height:1.76;color:#50627a;margin:12px 0 0}
+.poly-v4-selected{font-size:clamp(20px,2.5vw,27px);font-weight:900;color:#214575;line-height:1.5}
+.poly-v4-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:15px}
+.poly-v4-parts button{display:flex;align-items:center;gap:6px;border:1px solid #d7e0ed;
+  background:#fff;border-radius:9px;padding:10px 8px;font-weight:850;font-size:15px;color:#34516f;cursor:pointer}
+.poly-v4-parts button.is-active{border-color:#648bc3;background:#f3f7ff}
+.poly-v4-swatch{display:inline-block;background:var(--part-color);border:1px solid rgba(39,56,72,.10);
+  border-radius:4px;flex-shrink:0;width:18px;height:18px}
+.poly-merge{min-height:100px;display:flex;align-items:center;justify-content:center;gap:2px;
+  position:relative;font-size:28px;font-weight:900;white-space:nowrap;color:#264d87}
+.poly-merge-before{position:absolute;display:flex;align-items:center;gap:11px}
+.poly-merge-before span{background:#fff4d9;border-radius:9px;padding:9px 12px}
+.poly-merge-after{position:absolute;display:flex;align-items:center;gap:9px}
+.poly-merge-after strong{background:#e8f5ef;border-radius:9px;padding:8px 13px;color:#18745b}
+.poly-v4-slider{display:block;margin:0 0 18px;font-size:14px;font-weight:800;color:#486078}
+.poly-v4-slider span{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.poly-v4-slider b{color:#245996;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.poly-v4-slider input{display:block;width:100%;margin-top:7px;accent-color:#3671c5;cursor:pointer}
+.poly-v4-result{margin-top:15px;border:1px solid #cddce7;border-radius:13px;padding:16px 18px;background:#f3f8fa}
+.poly-v4-result-label{color:#537184;font-size:12px;font-weight:820;margin-bottom:7px}
+.poly-v4-result-expression,.poly-v4-result-final{font-size:clamp(17px,2.35vw,23px);font-weight:880;color:#254263;line-height:1.6;overflow-wrap:anywhere}
+.poly-v4-result-final{color:#116d59}
+.poly-v4-check{font-size:14px;line-height:1.8;color:#455e70;margin-top:11px}
+.poly-v4-check strong{color:#245675}
+.poly-v4-buttons{margin-top:14px;display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.poly-v4-buttons button{cursor:pointer;padding:10px 18px;min-width:80px;
+  border-radius:10px;border:1px solid #cad8e8;background:#fff;color:#345a85;
+  font-size:14px;font-weight:830}
+.poly-v4-buttons button:nth-child(2){background:#2b619e;color:white;border-color:#2b619e}
+.poly-v4-buttons button:disabled{opacity:.37;cursor:default}
+.poly-v4-note{font-size:12px;line-height:1.65;color:#7e8b9c;margin:13px 0 0}
+.poly-v4 svg [role="button"]:focus-visible rect:first-child{stroke:#234e91;stroke-width:3}
+@media(max-width:900px){.poly-v4-layout{grid-template-columns:minmax(0,1fr) minmax(190px,.8fr)}}
+@media(max-width:710px){
+ .poly-v4-layout{grid-template-columns:minmax(0,1fr)}
+ .poly-v4-work{min-height:unset;padding:15px}
+ .poly-v4-steps{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:15px}
+ .poly-v4-description strong{font-size:17px}
+ .poly-v4-result{padding:13px 14px}
+ .poly-v4-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .poly-v4-parts button{justify-content:center;padding:8px 5px}
+ .poly-v4-buttons button{flex:1 1 90px}
+ .poly-v4-check{font-size:13px}
+}
+@media(max-width:375px){
+ .poly-v4-steps button{font-size:11px;gap:4px}
+ .poly-v4-head p{font-size:13px}
+ .poly-v4-head h3{font-size:19px}
+ .poly-v4-parts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.poly-v4-progress span{transition:none}}
