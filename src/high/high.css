@@ -77,3 +77,16 @@
 .high-inquiry-actions button{background:#27836e;color:white;border:0;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:800;cursor:pointer}
 .high-inquiry-actions span{font-size:12px;color:#60756d}
 @media(max-width:670px){.high-inquiry-fields{grid-template-columns:1fr}.high-inquiry-notebook{padding:13px}}
+
+
+/* 시간에 따라 변화하는 그래프·도형의 현재 조절값 */
+.high-motion-live-parameter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:9px 0;padding:10px 12px;background:#f0f5ff;border:1px solid #d6e1fc;
+  border-radius:10px;color:#344d92}
+.high-motion-live-parameter b{font-size:14px;font-weight:800}
+.high-motion-live-parameter strong{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;color:#2742a5}
+.high-motion-live-parameter small{font-size:12px;color:#627396}
+.high-motion-dot{display:inline-block;flex-shrink:0;width:11px;height:11px;
+  border-radius:100%;background:#32a787;box-shadow:0 0 0 4px rgba(50,167,135,.13)}
+.high-motion:has(.high-motion-live-parameter) .high-motion-stage>svg{min-height:220px}
+@media(max-width:620px){.high-motion-live-parameter{gap:7px}.high-motion-live-parameter small{width:100%}}
