@@ -34,7 +34,6 @@ const STEPS=[
 
 function SyntheticDivision({values,r,phase}:{values:number[];r:number;phase:number}){
   const b0=values[0],m1=r*b0,b1=values[1]+m1,m2=r*b1,b2=values[2]+m2,m3=r*b2,last=values[3]+m3;
-  const frames=[b0,m1,b1,m2,b2,m3,last];
   const count=Math.min(7,Math.floor(phase*8));
   const visible=(i:number)=>count>i;
   const entries=[
