@@ -239,3 +239,124 @@
  .poly-v4-parts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.poly-v4-progress span{transition:none}}
+
+
+/* 공통수학1 삼차식 인수분해: 근을 흔드는 그래프가 아닌 실제 대입·조립제법·인수분해 */
+.fc-motion{margin:22px 0;padding:clamp(14px,2.4vw,24px);background:#fff;
+  border:1px solid #d7e1ed;border-radius:20px;box-shadow:0 8px 23px rgba(29,56,92,.045);
+  color:#243750;min-width:0}
+.fc-motion *{box-sizing:border-box}
+.fc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:13px;margin-bottom:14px}
+.fc-eyebrow{font-size:12px;font-weight:850;color:#57718d;display:block;margin-bottom:6px}
+.fc-head h3{font-size:clamp(20px,2.8vw,26px);font-weight:900;color:#243c61;line-height:1.4;margin:0}
+.fc-head p{font-size:14px;color:#68798f;line-height:1.7;margin:5px 0 0}
+.fc-step-counter{flex-shrink:0;background:#ecf3fc;color:#2f60a0;border-radius:11px;padding:8px 12px;font-weight:900;white-space:nowrap}
+.fc-example-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px;background:#f7f9fd;
+  border:1px solid #e3e9f1;border-radius:12px}
+.fc-example-bar button{border:1px solid #c9d7e7;background:white;color:#4f6680;
+  border-radius:8px;padding:8px 13px;font-size:13px;font-weight:800;cursor:pointer}
+.fc-example-bar button[aria-pressed="true"]{color:#1e57a4;background:#e7f0fc;border-color:#74a3de}
+.fc-example-bar strong{font-size:clamp(16px,2vw,19px);font-weight:900;color:#23466d;
+  margin-left:auto;line-height:1.6;overflow-wrap:anywhere}
+.fc-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:15px 0}
+.fc-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;
+  padding:11px 5px;background:#fff;color:#566d88;border:1px solid #d9e2ed;border-radius:10px;
+  font-size:13px;font-weight:800;cursor:pointer}
+.fc-tabs button span{width:23px;height:23px;border-radius:50%;background:#eaf0f7;color:#587497;
+  font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.fc-tabs button[aria-pressed="true"]{background:#edf4ff;border-color:#74a6e2;color:#204f94}
+.fc-tabs button[aria-pressed="true"] span{background:#3b73b9;color:white}
+.fc-tabs button:disabled{opacity:.35;cursor:default}
+.fc-motion button:focus-visible{outline:3px solid #f0b65e;outline-offset:2px}
+.fc-explain{margin:15px 1px 12px}
+.fc-explain strong{display:block;font-weight:900;font-size:19px;color:#253e67;line-height:1.5}
+.fc-explain p{font-size:14px;line-height:1.8;color:#506580;margin:7px 0 0}
+.fc-section{border:1px solid #dbe4ee;border-radius:15px;padding:clamp(13px,2vw,20px);background:#fafcff;min-width:0}
+.fc-caption{font-size:14px;line-height:1.75;color:#5a6d86;margin:0 0 12px}
+.fc-caption strong{color:#224b86}
+.fc-pick-roots{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0 19px}
+.fc-pick-roots button{padding:10px 15px;border:1px solid #cbd9e9;border-radius:10px;
+  background:white;font-size:15px;font-weight:850;color:#36587f;cursor:pointer}
+.fc-pick-roots button[aria-pressed="true"]{border-color:#3770bd;background:#e7f1ff;color:#214d97}
+.fc-substitution{border:1px solid #e1e9f2;border-radius:13px;padding:15px;background:#fff}
+.fc-substitution-top{font-size:clamp(16px,2vw,20px);color:#2c466c;font-weight:850;
+  line-height:1.9;overflow-wrap:anywhere}
+.fc-substitution-terms{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.fc-number-chip{display:inline-block;background:#f1f5fc;border:1px solid #d7e2f2;padding:10px 13px;
+  border-radius:10px;color:#274a80;font-size:clamp(18px,2.5vw,25px);font-weight:900;
+  opacity:0;transform:translateY(9px);transition:opacity .28s,transform .28s}
+.fc-number-chip.revealed{opacity:1;transform:translateY(0)}
+.fc-equals{font-size:24px;font-weight:900;color:#899bb3}
+.fc-substitution-terms>strong{font-size:29px;font-weight:900;padding:7px 13px;border-radius:10px}
+.fc-substitution-terms .is-zero{background:#e2f4ea;color:#187055}
+.fc-substitution-terms .is-nonzero{background:#feefdf;color:#9c5e23}
+.fc-consequence{border-radius:11px;padding:12px 14px;margin-top:14px;line-height:1.7;
+  font-size:15px;font-weight:820}
+.fc-consequence.valid{background:#eaf7ee;color:#205f4e;border:1px solid #b9e0cb}
+.fc-consequence.invalid{background:#fff1e5;color:#83532c;border:1px solid #ead2b8}
+.fc-synth{background:#fff;border:1px solid #dae3f0;border-radius:13px;padding:16px;
+  overflow-x:auto;min-width:0}
+.fc-synth-row{display:grid;grid-template-columns:95px repeat(4,minmax(52px,1fr));gap:6px;
+  min-width:360px;align-items:stretch;margin-bottom:7px}
+.fc-synth-row span{display:flex;align-items:center;justify-content:center;padding:11px 4px;
+  min-height:48px;border-radius:8px;font-size:clamp(16px,2.3vw,22px);font-weight:850;font-variant-numeric:tabular-nums}
+.fc-synth-row span:first-child{font-size:12px;font-weight:900;color:#64768e;background:#f1f4fa}
+.fc-synth-head span:not(:first-child){background:#eaf0fc;color:#2e4f84}
+.fc-synth-head span:first-child{background:#d7e7ff;color:#2d568d;font-size:17px}
+.fc-synth-multiplication span:not(:first-child){background:#fff1dc;color:#9a651b;min-height:45px}
+.fc-synth-result{border-top:2px solid #acbad1;padding-top:8px}
+.fc-synth-result span:not(:first-child){background:#e5f3ee;color:#1d7256}
+.fc-synth-result span:last-child{background:#f7e8e1;color:#9b5b3a}
+.fc-synth .is-new{animation:fc-numeric-enter .33s ease both}
+@keyframes fc-numeric-enter{from{opacity:.25;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.fc-synth-action{min-height:52px;border-left:4px solid #6099d4;background:#eef5fd;
+  border-radius:3px 9px 9px 3px;padding:11px 13px;margin:15px 0 10px;
+  font-size:15px;font-weight:840;line-height:1.65;color:#2b5181}
+.fc-synth-legend{font-size:13px;color:#697b91;line-height:1.7}
+.fc-synth-legend strong{color:#365a82}
+.fc-quad-title{font-size:19px;line-height:1.7;color:#25436f;font-weight:800}
+.fc-quad-title strong{color:#265fa5}
+.fc-quad-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.fc-quad-card{padding:16px;background:white;border:1px solid #dde5ef;border-radius:12px;
+  opacity:.25;transform:translateY(7px);transition:opacity .45s,transform .45s}
+.fc-quad-card.is-on{opacity:1;transform:none}
+.fc-quad-card span{display:block;color:#687d95;font-size:12px;font-weight:850;margin-bottom:7px}
+.fc-quad-card strong{display:block;color:#245589;font-size:clamp(20px,2.5vw,24px);font-weight:900}
+.fc-quad-card small{display:block;font-size:13px;line-height:1.7;color:#596c82;margin-top:7px}
+.fc-quad-factor{padding:17px;text-align:center;font-size:clamp(18px,2.4vw,25px);
+  font-weight:850;border-radius:12px;background:#e9f6ef;border:1px solid #bedfcc;color:#276753;
+  opacity:.20;transform:translateY(8px);transition:opacity .35s,transform .35s;margin:14px 0}
+.fc-quad-factor.is-on{opacity:1;transform:none}
+.fc-quad-factor strong{font-weight:950}
+.fc-verify{background:#fff}
+.fc-verify-math{display:grid;grid-template-columns:auto 1fr;align-items:center;
+  gap:9px 17px;background:#f1f6fb;border:1px solid #dae5f1;border-radius:12px;padding:15px}
+.fc-verify-math span{font-size:13px;color:#58718d;font-weight:800}
+.fc-verify-math strong{font-size:clamp(17px,2.1vw,22px);color:#1f598b;font-weight:900;overflow-wrap:anywhere}
+.fc-verify p{font-size:14px;line-height:1.8;color:#50647f}
+.fc-result-plot{width:100%;max-height:300px;display:block}
+.fc-controls{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:17px 0 10px}
+.fc-controls button{padding:11px 16px;min-width:80px;border:1px solid #c5d6e8;
+  border-radius:10px;font-size:14px;font-weight:830;color:#345779;background:#fff;cursor:pointer}
+.fc-controls button:nth-child(2){color:#fff;background:#315fa2;border-color:#315fa2}
+.fc-controls button:disabled{opacity:.38;cursor:default}
+.fc-progress{height:6px;background:#e1eaf5;border-radius:20px;overflow:hidden}
+.fc-progress>span{height:100%;background:#4c81ca;display:block;transition:width .1s linear}
+.fc-note{font-size:12px;line-height:1.7;margin:11px 0 0;color:#748296}
+@media(max-width:700px){
+  .fc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fc-example-bar strong{margin:5px 0 0;width:100%}
+  .fc-quad-cards{grid-template-columns:1fr}
+  .fc-verify-math{grid-template-columns:1fr;gap:3px}
+  .fc-controls button{flex:1 1 72px}
+  .fc-explain strong{font-size:17px}
+}
+@media(max-width:420px){
+  .fc-synth{padding:10px}
+  .fc-synth-row{grid-template-columns:78px repeat(4,minmax(47px,1fr));gap:3px;min-width:325px}
+  .fc-synth-row span{font-size:16px;padding:8px 2px}
+  .fc-pick-roots button{flex:1}
+  .fc-substitution{padding:11px}
+}
+@media(prefers-reduced-motion:reduce){.fc-synth .is-new,.fc-quad-card,.fc-quad-factor,
+  .fc-number-chip{animation:none;transition:none}}
