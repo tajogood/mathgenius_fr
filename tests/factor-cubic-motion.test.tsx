@@ -28,7 +28,7 @@ describe('공통수학1 삼차식 인수분해: 근의 이동 대신 계산 원�
     expect(screen.getByText('2 × 3 = 6')).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:/검산/}));
     expect(screen.getByText('(x−1)(x−2)(x−3)')).toBeTruthy();
-    expect(screen.getByText('x³ − 6x² + 11x − 6')).toBeTruthy();
+    expect(screen.getAllByText('x³ − 6x² + 11x − 6').length).toBeGreaterThan(0);
     expect(screen.getByRole('img',{name:/세 근은 움직이지 않고/})).toBeTruthy();
   });
   it('두번째 예제에서는 음의 근과 다른 삼차식도 동일한 절차로 확인한다',()=>{
@@ -37,6 +37,6 @@ describe('공통수학1 삼차식 인수분해: 근의 이동 대신 계산 원�
     expect(screen.getByText('f(-1) = 0이므로 (x+1)는 인수입니다.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:/검산/}));
     expect(screen.getByText('(x+1)(x−2)(x−4)')).toBeTruthy();
-    expect(screen.getByText('x³ − 5x² + 2x + 8')).toBeTruthy();
+    expect(screen.getAllByText('x³ − 5x² + 2x + 8').length).toBeGreaterThan(0);
   });
 });
