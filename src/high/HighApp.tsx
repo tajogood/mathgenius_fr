@@ -2,6 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import HighLab from './HighLab.tsx';
 import HighMotion from './HighMotion.tsx';
 import PolyOpsMotion from './PolyOpsMotion.tsx';
+import FactorCubicMotion from './FactorCubicMotion.tsx';
 import InquiryNotebook from './InquiryNotebook.tsx';
 import {highCourses,type HighChapter,type HighCourseId} from './curriculum.ts';
 import {createHighProblem,type HighProblem} from './problems.ts';
@@ -140,8 +141,10 @@ export default function HighApp({initialCourse='c1',onElementary,onMiddle}:{
           </ol>
           <div className="middle-activity-cue"><span>{L('오늘 해 볼 일','Try this today')}</span><strong><MathLine text={chapter.action}/></strong></div>
           {chapter.topic==='polyOps'?<PolyOpsMotion key={'poly-motion-'+chapter.id} title={chapter.title}/>:
+            chapter.topic==='factorCubic'?<FactorCubicMotion key={'factor-motion-'+chapter.id} title={chapter.title}/>:
             <HighMotion key={'motion-'+chapter.id} topic={chapter.topic} title={chapter.title}/>}
-          <HighLab key={chapter.id} topic={chapter.topic}/>
+          {chapter.topic!=='factorCubic'&&<HighLab key={chapter.id} topic={chapter.topic}/>}
+
           {courseId==='inquiry'&&<InquiryNotebook key={chapter.id} chapterId={chapter.id} title={chapter.title}/>}
           <div className="middle-inquiry"><strong>{L('관찰할 점','What to notice')}</strong><p><MathLine text={chapter.notice}/></p></div>
           <details className="middle-why"><summary>{L('왜 이런 결과가 나올까요?','Why does this happen?')}</summary><p><MathLine text={chapter.reason}/></p></details>
