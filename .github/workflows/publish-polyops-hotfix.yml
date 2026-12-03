@@ -1,14 +1,17 @@
-name: Publish verified polynomial animation hotfix
+name: Publish verified high-school algebra animation improvements
 on:
   push:
     branches: [source]
     paths:
       - '.github/workflows/publish-polyops-hotfix.yml'
       - 'src/high/PolyOpsMotion.tsx'
+      - 'src/high/FactorCubicMotion.tsx'
+      - 'src/high/motionGuides.ts'
       - 'src/high/high.css'
       - 'src/high/HighApp.tsx'
       - 'src/high/curriculum.ts'
       - 'tests/poly-ops-motion.test.tsx'
+      - 'tests/factor-cubic-motion.test.tsx'
   workflow_dispatch:
 
 permissions:
@@ -37,8 +40,8 @@ jobs:
         run: npm run build
       - name: Run all math engine and curriculum tests
         run: npm test
-      - name: Check polynomial motion screen
-        run: npx vitest run tests/poly-ops-motion.test.tsx
+      - name: Check polynomial and factorization motion screens
+        run: npx vitest run tests/poly-ops-motion.test.tsx tests/factor-cubic-motion.test.tsx
       - name: Verify static output
         run: |
           test -s dist/index.html
