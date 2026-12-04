@@ -132,6 +132,7 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
   const s=remaining[0]??0,t=remaining[1]??0;
   const stage=Math.min(3,Math.floor(elapsed/STEP_MS));
   const phase=(elapsed%STEP_MS)/STEP_MS;
+  const showFactors=signChoice==='negative'||(playing&&phase>.62);
   // 최고차항 계수가 1인 다항식의 정수근은 상수항의 약수여야 합니다.
   // 정답을 나열하는 대신 정수근 후보 속에 오답 후보도 섞어 보여 줍니다.
   const options=exampleIndex===0?[-3,-2,-1,1,2,3]:[-4,-2,-1,1,2,4];
@@ -183,7 +184,7 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
   };
   const changeExample=(i:number)=>{
     setExampleIndex(i);
-    setCandidate(EXAMPLES[i].roots[0]);
+    setCandidate(i===1?1:EXAMPLES[i].roots[0]); // 두 번째 예제는 먼저 틀린 후보로 시작
     jump(0,true);
   };
   const restart=()=>{
@@ -217,7 +218,8 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
     </div>
     {stage===0&&<div className="fc-section">
       <p className="fc-caption">
-        <strong>첫 힌트:</strong> 최고차항 계수가 1인 다항식에서 정수근은 상수항
+        <strong>{exampleIndex===0?'예제 A: 선생님과 따라 풀기':'예제 B: 스스로 근 찾기'}</strong>
+        {' · '}최고차항 계수가 1인 다항식에서 정수근은 상수항
         {nstr(c[3])}의 약수여야 합니다. 아래 후보를 대입해 0이 되는지 확인하세요.
       </p>
       <div className="fc-pick-roots" role="group" aria-label="대입할 값">
@@ -276,22 +278,22 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
             '합을 다시 확인해 보세요. '+s+'와 '+t+'의 합은 '+(s+t)+'이지만, x의 계수는 '+quotient[1]+'입니다.'}
         </p>}
       </div>
-      <div className="fc-quad-cards">
-        <div className={'fc-quad-card'+(phase>.20?' is-on':'')}>
+      {showFactors&&<div className="fc-quad-cards">
+        <div className={'fc-quad-card'+(phase>.20||signChoice==='negative'?' is-on':'')}>
           <span>x의 계수 = 두 수의 합</span>
           <strong>{-s} + {nstr(-t)} = {quotient[1]}</strong>
           <small>찾을 수는 근 자체가 아니라 (x+u)(x+v)의 상수 u, v입니다.</small>
         </div>
-        <div className={'fc-quad-card'+(phase>.45?' is-on':'')}>
+        <div className={'fc-quad-card'+(phase>.45||signChoice==='negative'?' is-on':'')}>
           <span>상수항 = 두 수의 곱</span>
           <strong>{nstr(-s)} × {nstr(-t)} = {quotient[2]}</strong>
           <small>음수 두 개를 곱하면 양수입니다. 부호를 확인하세요.</small>
         </div>
-      </div>
-      <div className={'fc-quad-factor'+(phase>.73?' is-on':'')}>
+      </div>}
+      {showFactors&&<div className={'fc-quad-factor'+(phase>.73||signChoice==='negative'?' is-on':'')}>
         {quad(quotient[1],quotient[2])} = <strong>{factor(s)}{factor(t)}</strong>
-      </div>
-      <p className="fc-caption">이제 첫째 인수까지 합치면 <strong>{factor(candidate)}{factor(s)}{factor(t)}</strong>입니다.</p>
+      </div>}
+      {showFactors&&<p className="fc-caption">이제 첫째 인수까지 합치면 <strong>{factor(candidate)}{factor(s)}{factor(t)}</strong>입니다.</p>}
     </div>}
     {stage===3&&valid&&<div className="fc-section fc-verify">
       <div className="fc-verify-math">
