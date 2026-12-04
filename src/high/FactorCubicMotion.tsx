@@ -117,6 +117,7 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
   const [candidate,setCandidate]=useState(1);
   const [divisionStep,setDivisionStep]=useState<number|null>(null);
   const [signChoice,setSignChoice]=useState<'positive'|'negative'|null>(null);
+  const [cubeMode,setCubeMode]=useState<'plus'|'minus'>('plus');
   const [elapsed,setElapsed]=useState(0);
   const [playing,setPlaying]=useState(true);
   const [visible,setVisible]=useState(false);
@@ -318,6 +319,27 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
         <GraphResult roots={example.roots} expr={fullExpression}/>
       </details>
     </div>}
+    <details className="fc-cube-extension">
+      <summary>확장 학습 · 세제곱 공식은 왜 성립할까요?</summary>
+      <p>실제 연습문제에는 x³+8, x³−8도 등장합니다. 가운데 항이 서로 지워지는 것을 확인하세요.</p>
+      <div className="fc-cube-choices" role="group" aria-label="세제곱 공식 종류">
+        <button type="button" aria-pressed={cubeMode==='plus'} onClick={()=>setCubeMode('plus')}>x³ + 8</button>
+        <button type="button" aria-pressed={cubeMode==='minus'} onClick={()=>setCubeMode('minus')}>x³ − 8</button>
+      </div>
+      <div className="fc-cube-formula">
+        <strong>{cubeMode==='plus'?'(x+2)(x²−2x+4)':'(x−2)(x²+2x+4)'}</strong>
+        <span>분배법칙으로 모든 항을 곱하면</span>
+        <p>{cubeMode==='plus'?'x³ − 2x² + 4x + 2x² − 4x + 8':
+          'x³ + 2x² + 4x − 2x² − 4x − 8'}</p>
+        <div className="fc-cube-cancellation" key={cubeMode}>
+          <span className="fc-cube-cancel">x²항: {cubeMode==='plus'?'−2x² + 2x²':'2x² − 2x²'} = 0</span>
+          <span className="fc-cube-cancel">x항: {cubeMode==='plus'?'4x − 4x':'4x − 4x'} = 0</span>
+        </div>
+        <strong className="fc-cube-final">
+          {cubeMode==='plus'?'(x+2)(x²−2x+4) = x³+8':'(x−2)(x²+2x+4) = x³−8'}
+        </strong>
+      </div>
+    </details>
     <div className="fc-controls">
       <button type="button" disabled={stage===0} onClick={()=>jump(stage-1,true)}>이전</button>
       <button type="button" onClick={()=>{if(elapsed>=END)restart();else setPlaying(v=>!v);}}>
