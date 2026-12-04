@@ -297,11 +297,24 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
       <div className="fc-verify-math">
         <span>인수분해 결과</span>
         <strong>{factorization}</strong>
-        <span>전개하여 검산</span>
-        <strong>{fullExpression}</strong>
+        <span>이차식부터 확인</span>
+        <strong>{factor(s)}{factor(t)} = {quad(quotient[1],quotient[2])}</strong>
+        <span>전체 전개</span>
+        <strong>{factor(candidate)} × ({quad(quotient[1],quotient[2])})</strong>
       </div>
-      <p>각 인수가 0이 되는 수는 {example.roots.join(', ')}입니다. 아래 그래프에서 교점은 <strong>고정</strong>되어 있습니다. 그래프는 인수분해 결과를 확인하는 자료입니다.</p>
-      <GraphResult roots={example.roots} expr={fullExpression}/>
+      <div className="fc-expand-steps">
+        <strong>곱한 뒤 계수를 실제로 계산하면</strong>
+        <div><span>x³의 계수</span><b>1</b></div>
+        <div><span>x²의 계수</span><b>{quotient[1]} − ({candidate}) = {c[1]}</b></div>
+        <div><span>x의 계수</span><b>{quotient[2]} − ({candidate} × {nstr(quotient[1])}) = {c[2]}</b></div>
+        <div><span>상수항</span><b>−({candidate} × {nstr(quotient[2])}) = {c[3]}</b></div>
+      </div>
+      <div className="fc-verify-result">따라서 다시 전개하면 <strong>{fullExpression}</strong>이 됩니다. <b>검산 성공!</b></div>
+      <details className="fc-graph-detail">
+        <summary>그래프로 근 세 개 확인하기 (선택)</summary>
+        <p>그래프는 계산 결과가 맞는지 마지막에 확인하는 보조 자료입니다. 근을 움직일 필요가 없습니다.</p>
+        <GraphResult roots={example.roots} expr={fullExpression}/>
+      </details>
     </div>}
     <div className="fc-controls">
       <button type="button" disabled={stage===0} onClick={()=>jump(stage-1,true)}>이전</button>
