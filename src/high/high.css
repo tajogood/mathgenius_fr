@@ -402,3 +402,25 @@
   .fc-sign-options button{font-size:14px}
   .fc-synth-manual button{font-size:12px;padding:9px}
 }
+
+
+/* 세제곱 공식: 문제 생성기에서 등장하는 x³±a³를 중간항 상쇄로 확인 */
+.fc-cube-extension{margin:17px 0 8px;padding:15px;border:1px solid #d7e1ed;border-radius:12px;background:#fbfcff}
+.fc-cube-extension>summary{font-size:15px;font-weight:850;color:#31598a;cursor:pointer;line-height:1.6}
+.fc-cube-extension>p{color:#546982;line-height:1.8;font-size:14px;margin:12px 0}
+.fc-cube-choices{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.fc-cube-choices button{padding:10px 15px;border:1px solid #c2d5eb;border-radius:10px;background:#fff;
+  color:#3c618e;font-size:15px;font-weight:850;cursor:pointer}
+.fc-cube-choices button[aria-pressed="true"]{background:#e4efff;border-color:#6188c5;color:#244c88}
+.fc-cube-formula{background:#fff;border:1px solid #dce5f0;border-radius:12px;padding:15px;display:flex;
+  flex-direction:column;gap:8px;line-height:1.75;overflow-wrap:anywhere}
+.fc-cube-formula>strong{font-size:clamp(17px,2.4vw,23px);color:#31528a;font-weight:900}
+.fc-cube-formula>span{color:#677c95;font-size:13px;font-weight:780}
+.fc-cube-formula>p{font-size:clamp(15px,2vw,19px);font-weight:830;color:#354d70;margin:0}
+.fc-cube-cancellation{display:flex;flex-direction:column;gap:7px;background:#f4f9f5;
+  border:1px solid #d8ebdf;border-radius:9px;padding:11px 13px}
+.fc-cube-cancel{font-size:15px;font-weight:830;color:#2a674f;animation:fc-cancel-reveal .65s ease both}
+.fc-cube-cancel s{color:#8798a6;text-decoration-color:#b76367;text-decoration-thickness:2px}
+.fc-cube-final{padding-top:5px;font-size:clamp(16px,2vw,21px)!important;color:#197457!important}
+@keyframes fc-cancel-reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fc-cube-cancel{animation:none}}
