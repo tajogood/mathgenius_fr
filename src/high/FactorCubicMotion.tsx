@@ -7,7 +7,6 @@ const EXAMPLES:Example[]=[
 ];
 const STEP_MS=7200;
 const END=4*STEP_MS-1;
-const ease=(x:number)=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
 const f=(roots:number[],x:number)=>roots.reduce((v,r)=>v*(x-r),1);
 const coeffs=(roots:[number,number,number])=>{
   const [a,b,c]=roots;
@@ -332,8 +331,8 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
         <p>{cubeMode==='plus'?'x³ − 2x² + 4x + 2x² − 4x + 8':
           'x³ + 2x² + 4x − 2x² − 4x − 8'}</p>
         <div className="fc-cube-cancellation" key={cubeMode}>
-          <span className="fc-cube-cancel">x²항: {cubeMode==='plus'?'−2x² + 2x²':'2x² − 2x²'} = 0</span>
-          <span className="fc-cube-cancel">x항: {cubeMode==='plus'?'4x − 4x':'4x − 4x'} = 0</span>
+          <span className="fc-cube-cancel">x²항: <s>{cubeMode==='plus'?'−2x² + 2x²':'2x² − 2x²'}</s> = 0</span>
+          <span className="fc-cube-cancel">x항: <s>4x − 4x</s> = 0</span>
         </div>
         <strong className="fc-cube-final">
           {cubeMode==='plus'?'(x+2)(x²−2x+4) = x³+8':'(x−2)(x²+2x+4) = x³−8'}
