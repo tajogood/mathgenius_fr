@@ -67,4 +67,14 @@ describe('공통수학1 삼차식 인수분해: 설명의 논리와 학습자의
     expect(screen.getByText('(x+1)(x−2)(x−4)')).toBeTruthy();
     expect(screen.getAllByText('x³ − 5x² + 2x + 8').length).toBeGreaterThan(0);
   });
+
+  it('연습문제에 등장하는 세제곱 합·차 공식을 중간항 상쇄로 설명한다',()=>{
+    render(<FactorCubicMotion/>);
+    fireEvent.click(screen.getByText(/확장 학습 · 세제곱 공식은 왜 성립할까요/));
+    expect(screen.getByText('(x+2)(x²−2x+4) = x³+8')).toBeTruthy();
+    expect(screen.getByText('x³ − 2x² + 4x + 2x² − 4x + 8')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'x³ − 8'}));
+    expect(screen.getByText('(x−2)(x²+2x+4) = x³−8')).toBeTruthy();
+    expect(screen.getByText('x³ + 2x² + 4x − 2x² − 4x − 8')).toBeTruthy();
+  });
 });
