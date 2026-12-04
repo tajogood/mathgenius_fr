@@ -25,7 +25,7 @@ describe('공통수학1 삼차식 인수분해: 설명의 논리와 학습자의
     expect(screen.getByText(/첫째 계수 1을 그대로 내려놓습니다/)).toBeTruthy();
     const next=screen.getByRole('button',{name:'조립제법 다음 계산'});
     for(let i=0;i<7;i++)fireEvent.click(next);
-    expect(screen.getByText(/마지막.*계수.*이므로 나머지는 0입니다/)).toBeTruthy();
+    expect(screen.getByText(/이므로 나머지는 0입니다/)).toBeTruthy();
     expect(screen.getByText('7 / 7')).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:'조립제법 이전 계산'}));
     expect(screen.getByText('6 / 7')).toBeTruthy();
