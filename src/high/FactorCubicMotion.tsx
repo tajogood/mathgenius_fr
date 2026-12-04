@@ -32,9 +32,11 @@ const STEPS=[
     description:'인수분해한 식을 전개해서 확인하고, 그래프의 세 교점은 마지막에 결과로만 살펴봅니다.'}
 ] as const;
 
-function SyntheticDivision({values,r,phase}:{values:number[];r:number;phase:number}){
+function SyntheticDivision({values,r,phase,manualStep,onManualStep}:{
+  values:number[];r:number;phase:number;manualStep:number|null;onManualStep:(step:number)=>void;
+}){
   const b0=values[0],m1=r*b0,b1=values[1]+m1,m2=r*b1,b2=values[2]+m2,m3=r*b2,last=values[3]+m3;
-  const count=Math.min(7,Math.floor(phase*8));
+  const count=manualStep??Math.min(7,Math.floor(phase*8));
   const visible=(i:number)=>count>i;
   const entries=[
     ['r = '+r,...values.map(chip)],
@@ -67,7 +69,17 @@ function SyntheticDivision({values,r,phase}:{values:number[];r:number;phase:numb
       count===6?b2+' × '+nstr(r)+' = '+m3+'를 마지막 계수 아래에 씁니다.':
       values[3]+sign(m3)+' = '+last+'이므로 나머지는 '+last+'입니다.'}
     </p>
-    <div className="fc-synth-legend">마지막 줄의 앞 세 수는 <strong>이차식의 계수</strong>, 맨 끝은 <strong>나머지</strong>입니다.</div>
+    <div className="fc-synth-manual">
+      <button type="button" disabled={count===0} onClick={()=>onManualStep(Math.max(0,count-1))}
+        aria-label="조립제법 이전 계산">◀ 이전 계산</button>
+      <strong>{count} / 7</strong>
+      <button type="button" disabled={count===7} onClick={()=>onManualStep(Math.min(7,count+1))}
+        aria-label="조립제법 다음 계산">다음 계산 ▶</button>
+    </div>
+    <div className="fc-synth-legend">
+      계수 하나를 <strong>내려쓰기 → 근을 곱하기 → 다음 계수와 더하기</strong>를 반복합니다.
+      마지막 줄의 앞 세 수는 <strong>몫인 이차식의 계수</strong>, 맨 끝은 <strong>나머지</strong>입니다.
+    </div>
   </div>;
 }
 
@@ -103,6 +115,8 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
   const [exampleIndex,setExampleIndex]=useState(0);
   const example=EXAMPLES[exampleIndex];
   const [candidate,setCandidate]=useState(1);
+  const [divisionStep,setDivisionStep]=useState<number|null>(null);
+  const [signChoice,setSignChoice]=useState<'positive'|'negative'|null>(null);
   const [elapsed,setElapsed]=useState(0);
   const [playing,setPlaying]=useState(true);
   const [visible,setVisible]=useState(false);
@@ -118,7 +132,9 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
   const s=remaining[0]??0,t=remaining[1]??0;
   const stage=Math.min(3,Math.floor(elapsed/STEP_MS));
   const phase=(elapsed%STEP_MS)/STEP_MS;
-  const options=[0,...example.roots].sort((a,b)=>a-b);
+  // 최고차항 계수가 1인 다항식의 정수근은 상수항의 약수여야 합니다.
+  // 정답을 나열하는 대신 정수근 후보 속에 오답 후보도 섞어 보여 줍니다.
+  const options=exampleIndex===0?[-3,-2,-1,1,2,3]:[-4,-2,-1,1,2,4];
   const fullExpression=cubic(c);
   const factorization=example.roots.map(factor).join('');
 
@@ -158,6 +174,8 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
   const jump=(i:number,filled=false)=>{
     const next=Math.max(0,Math.min(3,i))*STEP_MS+(filled?STEP_MS*.99:0);
     clock.current=next;setElapsed(next);setPlaying(!filled&&!reduced);
+    setDivisionStep(null);
+    setSignChoice(null);
   };
   const choose=(r:number)=>{
     setCandidate(r);
@@ -169,7 +187,11 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
     jump(0,true);
   };
   const restart=()=>{
-    setCandidate(example.roots[0]);clock.current=0;setElapsed(0);setPlaying(true);
+    setCandidate(example.roots[0]);setDivisionStep(null);setSignChoice(null);
+    clock.current=0;setElapsed(0);setPlaying(!reduced);
+  };
+  const manualDivision=(step:number)=>{
+    setPlaying(false);setDivisionStep(step);
   };
   return <section ref={root} className="fc-motion" data-testid="factor-cubic-motion"
     aria-label="삼차식 인수분해 원리 애니메이션">
@@ -194,7 +216,10 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
       <p>{STEPS[stage].description}</p>
     </div>
     {stage===0&&<div className="fc-section">
-      <p className="fc-caption">어떤 x를 넣었을 때 0이 되는지 선택해 보세요.</p>
+      <p className="fc-caption">
+        <strong>첫 힌트:</strong> 최고차항 계수가 1인 다항식에서 정수근은 상수항
+        {nstr(c[3])}의 약수여야 합니다. 아래 후보를 대입해 0이 되는지 확인하세요.
+      </p>
       <div className="fc-pick-roots" role="group" aria-label="대입할 값">
         {options.map(r=><button type="button" key={r} aria-pressed={candidate===r}
           onClick={()=>choose(r)}>x = {r}</button>)}
@@ -214,11 +239,20 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
           {valid?'f('+candidate+') = 0이므로 '+factor(candidate)+'는 인수입니다.':
             'f('+candidate+') = '+remainder+'이므로 '+factor(candidate)+'는 인수가 아닙니다. 다른 값을 선택하세요.'}
         </div>
+        <div className="fc-bridge-theorem">
+          <strong>왜 f(r)=0이면 (x−r)이 인수일까요?</strong>
+          <p>나머지정리: f(x) = (x−r) × 몫 + f(r)</p>
+          <p>현재 r={candidate}에서 나머지는 <b>{remainder}</b>입니다.
+            {valid?' 나머지가 0이므로 정확히 나누어집니다.':
+              ' 나머지가 0이 아니므로 인수가 아닙니다.'}
+          </p>
+        </div>
       </div>
     </div>}
     {stage===1&&<div className="fc-section">
       <p className="fc-caption">나누는 식: <strong>{factor(candidate)}</strong> · f(x)의 계수: {c.join(', ')}</p>
-      <SyntheticDivision values={c} r={candidate} phase={phase}/>
+      <SyntheticDivision values={c} r={candidate} phase={phase} manualStep={divisionStep}
+        onManualStep={manualDivision}/>
       <div className={'fc-consequence'+(valid?' valid':' invalid')}>
         {valid?'나머지가 0이므로 f(x) = '+factor(candidate)+'('+quad(quotient[1],quotient[2])+')':
           '나머지가 '+remainder+'이므로 나누어떨어지지 않습니다. 다른 근을 골라 다시 시작하세요.'}
@@ -226,16 +260,32 @@ export default function FactorCubicMotion({title='인수분해'}:{title?:string}
     </div>}
     {stage===2&&valid&&<div className="fc-section fc-quadratic">
       <div className="fc-quad-title">이차식 <strong>{quad(quotient[1],quotient[2])}</strong>을 인수분해합니다.</div>
+      <div className="fc-sign-check">
+        <strong>먼저 맞혀 보세요. 합이 {quotient[1]}, 곱이 {quotient[2]}인 두 수는?</strong>
+        <div className="fc-sign-options">
+          <button type="button" aria-pressed={signChoice==='positive'}
+            onClick={()=>{setSignChoice('positive');setPlaying(false);}}>
+            {s}와 {t}</button>
+          <button type="button" aria-pressed={signChoice==='negative'}
+            onClick={()=>{setSignChoice('negative');setPlaying(false);}}>
+            {-s}와 {-t}</button>
+        </div>
+        {signChoice&&<p role="status" className={signChoice==='negative'?'fc-sign-correct':'fc-sign-wrong'}>
+          {signChoice==='negative'?
+            '정답! '+(-s)+' + '+nstr(-t)+' = '+quotient[1]+', '+nstr(-s)+' × '+nstr(-t)+' = '+quotient[2]+'입니다.':
+            '합을 다시 확인해 보세요. '+s+'와 '+t+'의 합은 '+(s+t)+'이지만, x의 계수는 '+quotient[1]+'입니다.'}
+        </p>}
+      </div>
       <div className="fc-quad-cards">
         <div className={'fc-quad-card'+(phase>.20?' is-on':'')}>
-          <span>두 수의 합</span>
-          <strong>{s} + {nstr(t)} = {s+t}</strong>
-          <small>x의 계수는 {quotient[1]}이므로, 두 수의 합은 {-quotient[1]}입니다.</small>
+          <span>x의 계수 = 두 수의 합</span>
+          <strong>{-s} + {nstr(-t)} = {quotient[1]}</strong>
+          <small>찾을 수는 근 자체가 아니라 (x+u)(x+v)의 상수 u, v입니다.</small>
         </div>
         <div className={'fc-quad-card'+(phase>.45?' is-on':'')}>
-          <span>두 수의 곱</span>
-          <strong>{nstr(s)} × {nstr(t)} = {s*t}</strong>
-          <small>상수항 {quotient[2]}와 같습니다.</small>
+          <span>상수항 = 두 수의 곱</span>
+          <strong>{nstr(-s)} × {nstr(-t)} = {quotient[2]}</strong>
+          <small>음수 두 개를 곱하면 양수입니다. 부호를 확인하세요.</small>
         </div>
       </div>
       <div className={'fc-quad-factor'+(phase>.73?' is-on':'')}>
